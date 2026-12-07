@@ -199,6 +199,36 @@ app.get("/api/me/wallet",memberOnly,async(req,res,next)=>{
     res.json({balance:Number(user.rows[0].balance||0),totalReceived:Number(summary.rows[0].total_received||0),totalUsed:Number(summary.rows[0].total_used||0),transactionCount:Number(summary.rows[0].transaction_count||0),history:history.rows});
   } catch(e) { next(e); }
 });
+
+app.get("/api/me/features",memberOnly,async(req,res,next)=>{
+  try{
+    const [user,claim,streak,board,earned]=await Promise.all([
+      pool.query("SELECT id,name,referral_code,created_at FROM users WHERE id=$1 AND status='active'",[req.auth.userId]),
+      pool.query("SELECT 1 FROM daily_reward_claims WHERE user_id=$1 AND claim_date=CURRENT_DATE",[req.auth.userId]),
+      pool.query("SELECT COUNT(*)::int AS total FROM daily_reward_claims WHERE user_id=$1",[req.auth.userId]),
+      pool.query("SELECT u.name,COUNT(r.id)::int AS referrals FROM users u LEFT JOIN users r ON r.referred_by=u.id WHERE u.status='active' GROUP BY u.id,u.name HAVING COUNT(r.id)>0 ORDER BY referrals DESC,u.id ASC LIMIT 10"),
+      pool.query("SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount ELSE 0 END),0)::bigint AS total FROM transactions WHERE user_id=$1",[req.auth.userId])
+    ]);
+    if(!user.rowCount)return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
+    const total=Number(earned.rows[0].total||0);
+    const tiers=[{name:"Bronze Member",badge:"🥉 Bronze",min:0},{name:"Silver Member",badge:"🥈 Silver",min:100},{name:"Gold Member",badge:"🥇 Gold",min:500},{name:"Platinum Member",badge:"💎 Platinum",min:1000}];
+    const current=[...tiers].reverse().find(t=>total>=t.min)||tiers[0],next=tiers.find(t=>t.min>total);
+    res.set("Cache-Control","no-store");
+    res.json({user:{name:user.rows[0].name,memberId:"DWC"+String(user.rows[0].id).padStart(6,"0"),referralCode:user.rows[0].referral_code,createdAt:user.rows[0].created_at},daily:{claimed:!!claim.rowCount,streak:Number(streak.rows[0].total||0),totalClaims:Number(streak.rows[0].total||0)},level:{name:current.name,badge:current.badge,earned:total,next:next?next.min-total:null},leaderboard:board.rows});
+  }catch(e){next(e);}
+});
+app.post("/api/me/daily-reward",memberOnly,async(req,res,next)=>{
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const inserted=await client.query("INSERT INTO daily_reward_claims(user_id,claim_date) VALUES($1,CURRENT_DATE) ON CONFLICT DO NOTHING RETURNING user_id",[req.auth.userId]);
+    if(!inserted.rowCount){await client.query("ROLLBACK");return res.status(409).json({error:"आज का दैनिक रिवॉर्ड पहले ही लिया जा चुका है।"});}
+    await client.query("UPDATE users SET balance=balance+5 WHERE id=$1 AND status='active'",[req.auth.userId]);
+    await client.query("INSERT INTO transactions(user_id,type,amount,note) VALUES($1,'daily_reward',5,'Daily check-in reward')",[req.auth.userId]);
+    await client.query("COMMIT");
+    res.json({message:"आज के 5 DWC ऐप-पॉइंट जुड़ गए।"});
+  }catch(e){await client.query("ROLLBACK").catch(()=>{});next(e);}finally{client.release();}
+});
 app.get("/api/me/notifications",memberOnly,async(req,res,next)=>{
   try {
     const r=await pool.query("SELECT id,title,message,read_at,created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50",[req.auth.userId]);
@@ -514,6 +544,7 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS notifications(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title VARCHAR(100) NOT NULL,message VARCHAR(1000) NOT NULL,read_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE INDEX IF NOT EXISTS notifications_user_id_idx ON notifications(user_id,id DESC);" +
     "CREATE TABLE IF NOT EXISTS support_tickets(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,subject VARCHAR(100) NOT NULL,message VARCHAR(2000) NOT NULL,status VARCHAR(20) NOT NULL DEFAULT 'open',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"
+    + "CREATE TABLE IF NOT EXISTS daily_reward_claims(user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,claim_date DATE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(user_id,claim_date));"
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
   await cleanupMembersWithExactly100Points();
