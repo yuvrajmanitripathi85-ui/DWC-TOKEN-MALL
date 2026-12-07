@@ -122,9 +122,9 @@ function pinLoginRateLimit(req,res,next) {
 
 app.get("/api/public/stats",async(req,res,next)=>{
   try {
-    const r=await pool.query("SELECT COUNT(*) FILTER (WHERE status='active')::int AS active_members FROM users");
+    const r=await pool.query("SELECT COUNT(*)::int AS total_members FROM users");
     res.set("Cache-Control","no-store");
-    res.json({activeMembers:r.rows[0].active_members});
+    res.json({totalMembers:r.rows[0].total_members});
   } catch(e) { next(e); }
 });
 
