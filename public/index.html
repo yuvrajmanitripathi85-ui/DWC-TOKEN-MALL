@@ -89,6 +89,24 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 }
 
 
+
+/* Dedicated Token Pocket wallet */
+.wallet-pocket{position:relative;overflow:hidden;margin:18px 0;border:1px solid #b18a4d;border-radius:24px;padding:22px;background:radial-gradient(circle at 88% 12%,#d6a84b2b,transparent 32%),linear-gradient(125deg,#17263d,#102c3b 58%,#171f34);box-shadow:0 20px 48px #0006}
+.wallet-pocket:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #f4d18b25;border-radius:50%;right:-85px;bottom:-130px;box-shadow:0 0 0 22px #f4d18b08,0 0 0 46px #f4d18b06;pointer-events:none}
+.wallet-top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}
+.wallet-label{font-size:10px;letter-spacing:.2em;font-weight:900;color:#f4d18c}
+.wallet-title{margin:5px 0 0;font-size:23px}
+.wallet-main{position:relative;z-index:1;margin:20px 0 16px;padding:17px 19px;border:1px solid #8f784d;border-radius:17px;background:#071526a8}
+.wallet-main small{display:block;color:#bdc9d8;font-size:11px}
+.wallet-main strong{display:block;margin-top:4px;color:#ffe0a0;font-size:clamp(30px,5vw,42px);line-height:1.1;letter-spacing:.01em}
+.wallet-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wallet-stat{padding:13px;border:1px solid #43556b;border-radius:14px;background:#0a192bbd}
+.wallet-stat small{display:block;color:#b9c5d4;font-size:10px}
+.wallet-stat strong{display:block;margin-top:5px;color:#f2d18e;font-size:19px}
+.wallet-actions{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.wallet-note{position:relative;z-index:1;margin:13px 0 0;color:#b9c5d4;font-size:10px}
+@media(max-width:520px){.wallet-pocket{padding:17px}.wallet-stats{gap:7px}.wallet-stat{padding:10px 8px}.wallet-stat strong{font-size:16px}.wallet-title{font-size:20px}}
+
 /* DWC TOKEN MALL — public welcome page */
 .intro-view{width:min(1160px,92vw);margin:0 auto 72px}
 .intro-hero{position:relative;isolation:isolate;overflow:hidden;min-height:540px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:28px;padding:clamp(30px,6vw,76px);border:1px solid #53647b;border-radius:30px;background:radial-gradient(ellipse at 78% 25%,#b58b4a44,transparent 35%),linear-gradient(125deg,#101b30f5,#122d43ed 60%,#20223bf2);box-shadow:0 28px 85px #0007;margin-top:30px}
@@ -190,7 +208,18 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 <section id="memberView" class="hidden">
   <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
   <div class="dashboard-banner"><div><div class="banner-kicker">✦ DWC REWARD FEST ✦</div><h2>आपका मेंबर सफ़र, अब और शानदार!</h2><p>अपना बैलेंस देखें, दोस्तों को आमंत्रित करें और नए मेंबर रिवॉर्ड्स पर नज़र रखें। सभी Points ऐप के अंदर इस्तेमाल के लिए हैं।</p></div><div class="banner-seal">BONUS<br>ZONE</div></div>
-  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a><a href="#notificationsCard">♧ Notifications</a><a href="#supportCard">? Support</a><a href="#passwordManagement">⌑ Security</a></nav>
+  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#tokenPocket">◈ Token Pocket</a><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a><a href="#notificationsCard">♧ Notifications</a><a href="#supportCard">? Support</a><a href="#passwordManagement">⌑ Security</a></nav>
+  <section class="wallet-pocket" id="tokenPocket" aria-label="Token Pocket wallet">
+    <div class="wallet-top"><div><div class="wallet-label">◈ DWC DIGITAL WALLET</div><h2 class="wallet-title">Token Pocket</h2></div><span class="reward-tag">MEMBER WALLET</span></div>
+    <div class="wallet-main"><small>आपका उपलब्ध पॉइंट बैलेंस</small><strong><span id="walletBalance">0</span> <small style="display:inline;color:#f4d18c;font-size:12px">DWC POINTS</small></strong></div>
+    <div class="wallet-stats">
+      <div class="wallet-stat"><small>कुल प्राप्त</small><strong id="walletReceived">0</strong></div>
+      <div class="wallet-stat"><small>कुल इस्तेमाल</small><strong id="walletUsed">0</strong></div>
+      <div class="wallet-stat"><small>कुल रिकॉर्ड</small><strong id="walletTxCount">0</strong></div>
+    </div>
+    <div class="wallet-actions"><a class="btn" href="#historyCard" style="text-decoration:none">Transaction History</a><a class="btn secondary" href="#transferCard" style="text-decoration:none">Send Points</a></div>
+    <p class="wallet-note">ये केवल DWC ऐप के अंदर इस्तेमाल होने वाले पॉइंट हैं; इनका नकद मूल्य या बैंक निकासी नहीं है।</p>
+  </section>
   <div class="grid">
     <div class="stat"><small>Token Balance</small><strong id="balance">0</strong></div>
     <div class="stat"><small>Member ID</small><strong id="memberId" style="font-size:18px">—</strong></div>
@@ -285,7 +314,11 @@ $("registerFromIntroBtn").addEventListener("click",()=>{enterMemberPortal();setT
 const refFromUrl=new URLSearchParams(location.search).get("ref");if(refFromUrl)$("referral").value=refFromUrl.toUpperCase();
 
 async function loadMember(){
-  const d=await api("/api/me");const u=d.user;
+  const [d,wallet]=await Promise.all([api("/api/me"),api("/api/me/wallet")]);const u=d.user;
+  $("walletBalance").textContent=Number(wallet.balance||0).toLocaleString("en-IN");
+  $("walletReceived").textContent=Number(wallet.totalReceived||0).toLocaleString("en-IN");
+  $("walletUsed").textContent=Number(wallet.totalUsed||0).toLocaleString("en-IN");
+  $("walletTxCount").textContent=Number(wallet.transactionCount||0).toLocaleString("en-IN");
   $("welcomeName").textContent="नमस्ते, "+u.name;
   $("balance").textContent=u.balance.toLocaleString("en-IN");
   $("memberId").textContent=u.memberId;$("refCode").textContent=u.referralCode;
