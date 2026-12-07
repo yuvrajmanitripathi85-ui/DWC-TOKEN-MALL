@@ -249,7 +249,7 @@ function show(id){["introView","homeView","memberView","adminView"].forEach(x=>$
 function showAdminPanel(yes){$("adminLogin").classList.toggle("hidden",yes);$("adminPanel").classList.toggle("hidden",!yes);}
 
 function enterMemberPortal(){show("homeView");window.scrollTo({top:0,behavior:"smooth"});}
-async function loadPublicStats(){try{const d=await api("/api/public/stats");$("publicMemberCount").textContent=Number(d.activeMembers||0).toLocaleString("en-IN");}catch{$("publicMemberCount").textContent="—";}}
+async function loadPublicStats(){try{const d=await api("/api/public/stats");$("publicMemberCount").textContent=Number(d.totalMembers||0).toLocaleString("en-IN");}catch{$("publicMemberCount").textContent="—";}}
 $("enterPortalBtn").addEventListener("click",enterMemberPortal);
 $("enterPortalBottomBtn").addEventListener("click",enterMemberPortal);
 $("registerFromIntroBtn").addEventListener("click",()=>{enterMemberPortal();setTimeout(()=>$("name").focus(),150);});
