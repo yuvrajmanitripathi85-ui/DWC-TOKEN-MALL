@@ -187,6 +187,18 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     res.json({user:publicUser(u.rows[0]),passwordSet:Boolean(u.rows[0].password_hash),legacyPinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows,rewards:{welcomeBonus,referralReward}});
   } catch(e) { next(e); }
 });
+app.get("/api/me/wallet",memberOnly,async(req,res,next)=>{
+  try {
+    const [user,summary,history]=await Promise.all([
+      pool.query("SELECT balance FROM users WHERE id=$1 AND status='active'",[req.auth.userId]),
+      pool.query("SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount ELSE 0 END),0)::bigint AS total_received,COALESCE(SUM(CASE WHEN amount<0 THEN -amount ELSE 0 END),0)::bigint AS total_used,COUNT(*)::int AS transaction_count FROM transactions WHERE user_id=$1",[req.auth.userId]),
+      pool.query("SELECT type,amount,note,created_at FROM transactions WHERE user_id=$1 ORDER BY id DESC LIMIT 20",[req.auth.userId])
+    ]);
+    if(!user.rowCount) return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
+    res.set("Cache-Control","no-store");
+    res.json({balance:Number(user.rows[0].balance||0),totalReceived:Number(summary.rows[0].total_received||0),totalUsed:Number(summary.rows[0].total_used||0),transactionCount:Number(summary.rows[0].transaction_count||0),history:history.rows});
+  } catch(e) { next(e); }
+});
 app.get("/api/me/notifications",memberOnly,async(req,res,next)=>{
   try {
     const r=await pool.query("SELECT id,title,message,read_at,created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50",[req.auth.userId]);
