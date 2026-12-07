@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: dwc-token-mall-live
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dwc-token-mall-db
+          property: connectionString
+
+databases:
+  - name: dwc-token-mall-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: 18
+    databaseName: dwc_token_mall_db
+    user: dwc_token_mall_db_user
