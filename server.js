@@ -166,6 +166,7 @@ app.post("/api/register",rateLimit,async(req,res,next)=>{
         await tx(client,inviter,"referral",reward,"Referral reward for "+name);
       }
     }
+    await client.query("INSERT INTO notifications(user_id,title,message) VALUES($1,$2,$3)",[user.id,"Welcome to DWC TOKEN MALL","आपका सदस्य खाता सफलतापूर्वक बन गया है। Member Dashboard में अपने account tools देखें।"]);
     await client.query("COMMIT");
     await createSession(res,user.id,"member",req);
     const fresh=await pool.query("SELECT * FROM users WHERE id=$1",[user.id]);
@@ -186,6 +187,41 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     res.json({user:publicUser(u.rows[0]),passwordSet:Boolean(u.rows[0].password_hash),legacyPinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows,rewards:{welcomeBonus,referralReward}});
   } catch(e) { next(e); }
 });
+app.get("/api/me/notifications",memberOnly,async(req,res,next)=>{
+  try {
+    const r=await pool.query("SELECT id,title,message,read_at,created_at FROM notifications WHERE user_id=$1 ORDER BY id DESC LIMIT 50",[req.auth.userId]);
+    res.json({notifications:r.rows});
+  } catch(e) { next(e); }
+});
+app.post("/api/me/notifications/:id/read",memberOnly,async(req,res,next)=>{
+  try {
+    const r=await pool.query("UPDATE notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=$1 AND user_id=$2 RETURNING id",[req.params.id,req.auth.userId]);
+    if(!r.rowCount) return res.status(404).json({error:"Notification नहीं मिला।"});
+    res.json({ok:true});
+  } catch(e) { next(e); }
+});
+app.get("/api/me/support-tickets",memberOnly,async(req,res,next)=>{
+  try {
+    const r=await pool.query("SELECT id,subject,message,status,created_at,updated_at FROM support_tickets WHERE user_id=$1 ORDER BY id DESC LIMIT 50",[req.auth.userId]);
+    res.json({tickets:r.rows});
+  } catch(e) { next(e); }
+});
+app.post("/api/me/support-tickets",memberOnly,async(req,res,next)=>{
+  const subject=cleanText(req.body.subject,100), message=cleanText(req.body.message,2000);
+  if(subject.length<4||message.length<10) return res.status(400).json({error:"विषय कम-से-कम 4 और संदेश कम-से-कम 10 अक्षरों का लिखें।"});
+  try {
+    const r=await pool.query("INSERT INTO support_tickets(user_id,subject,message) VALUES($1,$2,$3) RETURNING id,subject,message,status,created_at,updated_at",[req.auth.userId,subject,message]);
+    res.status(201).json({ok:true,ticket:r.rows[0]});
+  } catch(e) { next(e); }
+});
+app.post("/api/me/sessions/revoke-others",memberOnly,async(req,res,next)=>{
+  try {
+    const current=readCookie(req,cookieName);
+    const r=await pool.query("DELETE FROM sessions WHERE user_id=$1 AND role='member' AND token<>$2",[req.auth.userId,current||""]);
+    res.json({ok:true,revoked:r.rowCount,message:r.rowCount+" अन्य लॉगिन सत्र बंद किए गए।"});
+  } catch(e) { next(e); }
+});
+
 app.post("/api/transfers",memberOnly,async(req,res,next)=>{
   const referralCode=cleanText(req.body.referralCode,24).toUpperCase();
   const amount=Number(req.body.amount);
@@ -286,11 +322,36 @@ app.post("/api/admin/login",rateLimit,async(req,res)=>{
 app.get("/api/admin/summary",adminOnly,async(req,res,next)=>{
   try {
     const [stats,settings,members]=await Promise.all([
-      pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER(WHERE status='active')::int AS active,COALESCE(SUM(balance),0)::int AS tokens FROM users"),
+      pool.query("SELECT COUNT(*)::int AS total,COUNT(*) FILTER(WHERE status='active')::int AS active,COALESCE(SUM(balance),0)::int AS tokens,COUNT(*) FILTER(WHERE created_at>=date_trunc('month',NOW()))::int AS joined_this_month,(SELECT COUNT(*)::int FROM transactions) AS transaction_count FROM users"),
       pool.query("SELECT key,value FROM settings"),
       pool.query("SELECT * FROM users ORDER BY id DESC LIMIT 100")
     ]);
     res.json({stats:stats.rows[0],settings:Object.fromEntries(settings.rows.map(x=>[x.key,Number(x.value)])),members:members.rows.map(publicUser)});
+  } catch(e) { next(e); }
+});
+app.get("/api/admin/support-tickets",adminOnly,async(req,res,next)=>{
+  try {
+    const r=await pool.query("SELECT t.id,t.subject,t.message,t.status,t.created_at,t.updated_at,u.name,u.phone FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 200");
+    res.json({tickets:r.rows});
+  } catch(e) { next(e); }
+});
+app.patch("/api/admin/support-tickets/:id",adminOnly,async(req,res,next)=>{
+  const status=req.body.status;
+  if(!["open","in_progress","resolved"].includes(status)) return res.status(400).json({error:"Ticket status सही नहीं है।"});
+  try {
+    const r=await pool.query("UPDATE support_tickets SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING user_id,subject",[status,req.params.id]);
+    if(!r.rowCount) return res.status(404).json({error:"Ticket नहीं मिला।"});
+    const labels={open:"खुला",in_progress:"काम जारी",resolved:"हल हो गया"};
+    await pool.query("INSERT INTO notifications(user_id,title,message) VALUES($1,$2,$3)",[r.rows[0].user_id,"Support ticket update","आपके टिकट #"+req.params.id+" (“"+r.rows[0].subject+"”) का स्टेटस: "+labels[status]]);
+    res.json({ok:true});
+  } catch(e) { next(e); }
+});
+app.post("/api/admin/notifications",adminOnly,async(req,res,next)=>{
+  const title=cleanText(req.body.title,100), message=cleanText(req.body.message,1000);
+  if(title.length<3||message.length<5) return res.status(400).json({error:"शीर्षक और संदेश सही लिखें।"});
+  try {
+    const r=await pool.query("INSERT INTO notifications(user_id,title,message) SELECT id,$1,$2 FROM users WHERE status='active' RETURNING id",[title,message]);
+    res.status(201).json({ok:true,recipients:r.rowCount});
   } catch(e) { next(e); }
 });
 app.post("/api/admin/settings",adminOnly,async(req,res,next)=>{
@@ -438,6 +499,9 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,device_label VARCHAR(100),expires_at TIMESTAMPTZ NOT NULL);" +
     "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS device_label VARCHAR(100);" +
     "CREATE TABLE IF NOT EXISTS settings(key VARCHAR(40) PRIMARY KEY,value VARCHAR(40) NOT NULL);" +
+    "CREATE TABLE IF NOT EXISTS notifications(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title VARCHAR(100) NOT NULL,message VARCHAR(1000) NOT NULL,read_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
+    "CREATE INDEX IF NOT EXISTS notifications_user_id_idx ON notifications(user_id,id DESC);" +
+    "CREATE TABLE IF NOT EXISTS support_tickets(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,subject VARCHAR(100) NOT NULL,message VARCHAR(2000) NOT NULL,status VARCHAR(20) NOT NULL DEFAULT 'open',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
   await cleanupMembersWithExactly100Points();
