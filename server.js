@@ -359,6 +359,32 @@ app.use((err,req,res,next)=>{
   if(res.headersSent) return next(err);
   res.status(500).json({error:"Server error. कृपया थोड़ी देर बाद प्रयास करें।"});
 });
+async function cleanupMembersWithExactly100Points() {
+  if(process.env.CLEANUP_BALANCE_100_ONCE!=="true") return;
+  const done=await pool.query("SELECT value FROM settings WHERE key=$1",["cleanup_balance_100_once"]);
+  if(done.rowCount&&done.rows[0].value==="done") return;
+
+  const client=await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const targets=await client.query("SELECT id FROM users WHERE balance=100 FOR UPDATE");
+    const ids=targets.rows.map(row=>row.id);
+    if(ids.length) {
+      await client.query("UPDATE users SET referred_by=NULL WHERE referred_by=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM transfer_requests WHERE sender_id=ANY($1::bigint[]) OR recipient_id=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM transactions WHERE user_id=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM sessions WHERE user_id=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM users WHERE id=ANY($1::bigint[])",[ids]);
+    }
+    await client.query("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",["cleanup_balance_100_once","done"]);
+    await client.query("COMMIT");
+    console.log("[DWC cleanup] Removed "+ids.length+" members with exactly 100 points.");
+  } catch(e) {
+    await client.query("ROLLBACK").catch(()=>{});
+    throw e;
+  } finally { client.release(); }
+}
+
 async function init() {
   const schema =
     "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,pin_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
@@ -371,6 +397,7 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS settings(key VARCHAR(40) PRIMARY KEY,value VARCHAR(40) NOT NULL);" +
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
+  await cleanupMembersWithExactly100Points();
   app.listen(PORT,"0.0.0.0",()=>console.log("DWC TOKEN MALL listening on "+PORT));
 }
 init().catch(err=>{console.error("Startup failed",err);process.exit(1);});
