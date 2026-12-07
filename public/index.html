@@ -44,7 +44,7 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
     <div class="field"><label for="loginPassword">अपना पासवर्ड</label><input id="loginPassword" type="password" autocomplete="current-password" minlength="6" maxlength="128" placeholder="अपना पासवर्ड लिखें" required></div>
     <button class="btn full" id="loginBtn" type="submit">लॉगिन करें</button><div class="message" id="loginMsg"></div>
   </form><div class="fineprint">Member ID और पासवर्ड गोपनीय रखें। पासवर्ड भूलने पर एडमिन से रीसेट करवाएँ।</div></div>
-  <div class="notice narrow">ध्यान दें: Referral Code साझा करने के लिए है, PIN कभी साझा न करें।</div>
+  <div class="notice narrow">ध्यान दें: Referral Code आमंत्रण के लिए है। अपना Member ID और पासवर्ड किसी से साझा न करें।</div>
 </section>
 
 <section id="memberView" class="hidden">
@@ -114,7 +114,7 @@ async function loadMember(){
   $("memberId").textContent=u.memberId;$("refCode").textContent=u.referralCode;
   $("profileName").textContent=u.name;$("profilePhone").textContent=u.phone;$("createdAt").textContent=date(u.createdAt);
   $("statusPill").textContent=u.status==="active"?"Active":"Suspended";
-  $("deviceInfo").textContent="यह डिवाइस: "+(d.deviceLabel||"यह ब्राउज़र")+" · Member ID: "+u.memberId+" · Referral Code: "+u.referralCode;
+  $("deviceInfo").textContent="इस डिवाइस पर: "+(d.deviceLabel||"यह ब्राउज़र")+" · Member ID: "+u.memberId+" · Referral Code: "+u.referralCode;
   $("currentPasswordField").classList.toggle("hidden",!d.passwordSet&&!d.legacyPinSet);
   $("passwordHelp").textContent=d.passwordSet?"पासवर्ड बदलने के लिए मौजूदा पासवर्ड और नया पासवर्ड भरें.":(d.legacyPinSet?"पुराना 6 अंकों का PIN देकर नया पासवर्ड बनाएँ।":"इस पुराने खाते के लिए नया पासवर्ड बनाएँ।");
   $("refCount").textContent=d.referrals.length;
