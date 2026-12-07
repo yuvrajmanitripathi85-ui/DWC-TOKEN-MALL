@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://dwc-token-mall-live.onrender.com/sitemap.xml
