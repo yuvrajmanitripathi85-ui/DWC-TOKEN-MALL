@@ -174,7 +174,8 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     if(!u.rowCount) return res.status(401).json({error:"खाता नहीं मिला।"});
     const refs=await pool.query("SELECT name,created_at FROM users WHERE referred_by=$1 ORDER BY id DESC LIMIT 20",[req.auth.userId]);
     const transactions=await pool.query("SELECT type,amount,note,created_at FROM transactions WHERE user_id=$1 ORDER BY id DESC LIMIT 30",[req.auth.userId]);
-    res.json({user:publicUser(u.rows[0]),passwordSet:Boolean(u.rows[0].password_hash),legacyPinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows});
+    const [welcomeBonus,referralReward]=await Promise.all([setting("welcome_bonus",10),setting("referral_reward",50)]);
+    res.json({user:publicUser(u.rows[0]),passwordSet:Boolean(u.rows[0].password_hash),legacyPinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows,rewards:{welcomeBonus,referralReward}});
   } catch(e) { next(e); }
 });
 app.post("/api/transfers",memberOnly,async(req,res,next)=>{
