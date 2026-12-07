@@ -70,6 +70,24 @@ header{box-shadow:0 12px 34px #0004;border-bottom-color:#33465d}
 @media(max-width:600px){.dashboard-banner{padding:19px}.banner-seal{width:70px;height:70px;flex-basis:70px;font-size:10px}.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coupon-card{min-height:158px}}
 @media(max-width:390px){.dashboard-banner{align-items:flex-start}.banner-seal{margin-top:7px}.dashboard-nav a{font-size:10px;padding:7px 10px}.coupon-grid{gap:7px}.coupon-card{padding:12px 10px}}
 
+
+/* Selected design 2: Premium Wave background */
+body{
+  background-color:#07101f;
+  background-image:linear-gradient(180deg,rgba(4,11,23,.48),rgba(4,11,23,.66) 55%,rgba(4,11,23,.78)),url('/premium-wave.svg');
+  background-position:center top;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-color:rgba(122,157,190,.22)}
+.card{background:linear-gradient(145deg,rgba(19,34,54,.91),rgba(10,21,37,.92));border-color:rgba(116,149,181,.32);backdrop-filter:blur(10px)}
+.stat{background:linear-gradient(145deg,rgba(28,48,72,.92),rgba(13,27,46,.94))}
+.dashboard-banner{background:radial-gradient(circle at 88% 10%,rgba(184,130,63,.3),transparent 34%),linear-gradient(115deg,rgba(35,31,54,.94),rgba(17,47,66,.94) 58%,rgba(18,29,47,.95))}
+@media(max-width:700px){
+  body{background-attachment:scroll;background-position:center top;background-size:auto 100vh}
+}
+
 </style>
 </head>
 <body>
