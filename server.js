@@ -40,7 +40,8 @@ function identifyDevice(ua) {
   const browser=/Edg\//i.test(value)?"Edge":/Firefox\//i.test(value)?"Firefox":/Chrome\//i.test(value)&&!/Edg\//i.test(value)?"Chrome":/Safari\//i.test(value)&&!/Chrome\//i.test(value)?"Safari":"Browser";
   return os+" · "+browser;
 }
-function validPin(pin) { return /^\d{6}$/.test(String(pin||"")); }
+function validPin(pin) { return /^\\d{6}$/.test(String(pin||"")); }
+function validPassword(password) { return typeof password==="string" && password.length>=8 && password.length<=128; }
 function derivePin(pin,salt) {
   return new Promise((resolve,reject)=>crypto.scrypt(String(pin),Buffer.from(salt,"hex"),64,{N:16384,r:8,p:1,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
 }
@@ -113,9 +114,9 @@ function rateLimit(req,res,next) {
   recent.push(now); ipHits.set(key,recent); next();
 }
 function pinLoginRateLimit(req,res,next) {
-  const key=(req.ip||"unknown")+":"+cleanText(req.body.referralCode,24).toUpperCase();
+  const key=(req.ip||"unknown")+":"+cleanText(req.body.memberId,24).toUpperCase();
   const now=Date.now(), recent=(pinLoginHits.get(key)||[]).filter(t=>now-t<900000);
-  if(recent.length>=6) return res.status(429).json({error:"इस Referral Code पर कई प्रयास हो चुके हैं। 15 मिनट बाद फिर कोशिश करें।"});
+  if(recent.length>=6) return res.status(429).json({error:"इस Member ID पर कई प्रयास हो चुके हैं। 15 मिनट बाद फिर कोशिश करें।"});
   recent.push(now); pinLoginHits.set(key,recent); next();
 }
 
@@ -126,25 +127,25 @@ app.get("/health",async(req,res)=>{
 app.post("/api/register",rateLimit,async(req,res,next)=>{
   const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone);
   const referral=cleanText(req.body.referralCode,24).toUpperCase();
-  const pin=String(req.body.pin||""), pinConfirm=String(req.body.pinConfirm||"");
+  const password=String(req.body.password||""), passwordConfirm=String(req.body.passwordConfirm||"");
   if(name.length<2) return res.status(400).json({error:"कृपया अपना सही नाम लिखें।"});
   if(!/^\d{10}$/.test(phone)) return res.status(400).json({error:"10 अंकों का मोबाइल नंबर लिखें।"});
-  if(!validPin(pin)||pin!==pinConfirm) return res.status(400).json({error:"दोनों जगह एक जैसा 6 अंकों का PIN दर्ज करें।"});
-  const pinHash=await hashPin(pin);
+  if(!validPassword(password)||password!==passwordConfirm) return res.status(400).json({error:"कम-से-कम 8 अक्षरों का एक जैसा पासवर्ड दोनों जगह दर्ज करें।"});
+  const passwordHash=await hashPin(password);
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
     if((await client.query("SELECT 1 FROM users WHERE phone=$1",[phone])).rowCount) {
-      await client.query("ROLLBACK"); return res.status(409).json({error:"इस मोबाइल नंबर से खाता पहले से मौजूद है।"});
+      await client.query("ROLLBACK"); return res.status(409).json({error:"इस मोबाइल नंबर से खाता पहले से पंजीकृत है।"});
     }
     let inviter=null;
     if(referral) {
       const inv=await client.query("SELECT id FROM users WHERE referral_code=$1 AND status='active'",[referral]);
-      if(!inv.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({error:"Referral code सही नहीं है।"}); }
+      if(!inv.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({error:"Referral Code सही नहीं है।"}); }
       inviter=inv.rows[0].id;
     }
     const code=await makeReferralCode(client);
-    const made=await client.query("INSERT INTO users(name,phone,referral_code,referred_by,pin_hash) VALUES($1,$2,$3,$4,$5) RETURNING *",[name,phone,code,inviter,pinHash]);
+    const made=await client.query("INSERT INTO users(name,phone,referral_code,referred_by,password_hash) VALUES($1,$2,$3,$4,$5) RETURNING *",[name,phone,code,inviter,passwordHash]);
     const user=made.rows[0], welcome=await setting("welcome_bonus",10);
     if(welcome>0) {
       await client.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[welcome,user.id]);
@@ -173,7 +174,7 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     if(!u.rowCount) return res.status(401).json({error:"खाता नहीं मिला।"});
     const refs=await pool.query("SELECT name,created_at FROM users WHERE referred_by=$1 ORDER BY id DESC LIMIT 20",[req.auth.userId]);
     const transactions=await pool.query("SELECT type,amount,note,created_at FROM transactions WHERE user_id=$1 ORDER BY id DESC LIMIT 30",[req.auth.userId]);
-    res.json({user:publicUser(u.rows[0]),pinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows});
+    res.json({user:publicUser(u.rows[0]),passwordSet:Boolean(u.rows[0].password_hash),legacyPinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows});
   } catch(e) { next(e); }
 });
 app.post("/api/transfers",memberOnly,async(req,res,next)=>{
@@ -229,32 +230,39 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
   } finally { client.release(); }
 });
 app.post("/api/login",rateLimit,pinLoginRateLimit,async(req,res,next)=>{
-  const referralCode=cleanText(req.body.referralCode,24).toUpperCase();
-  const pin=String(req.body.pin||"");
-  if(!/^DWC[A-F0-9]{8}$/.test(referralCode)||!validPin(pin)) return res.status(400).json({error:"Referral Code और 6 अंकों का PIN सही भरें।"});
+  const memberId=String(req.body.memberId||"").trim().toUpperCase();
+  const password=String(req.body.password||"");
+  const match=memberId.match(/^DWC(\\d{1,18})$/);
+  if(!match||password.length<6||password.length>128) return res.status(400).json({error:"Member ID और पासवर्ड सही भरें।"});
+  const idText=match[1].replace(/^0+(?=\\d)/,"");
   try {
-    const r=await pool.query("SELECT id,status,pin_hash FROM users WHERE referral_code=$1",[referralCode]);
-    if(!r.rowCount||r.rows[0].status!=="active") return res.status(401).json({error:"Referral Code या PIN सही नहीं है।"});
-    if(!r.rows[0].pin_hash) return res.status(409).json({error:"यह पुराना खाता है। जिस डिवाइस में इसका खाता अभी खुला है, वहाँ PIN बनाएँ। अगर कहीं भी खाता खुला नहीं है, तो एडमिन से PIN रीसेट करवाएँ।"});
-    if(!(await verifyPin(pin,r.rows[0].pin_hash))) return res.status(401).json({error:"Referral Code या PIN सही नहीं है।"});
-    await createSession(res,r.rows[0].id,"member",req);
-    res.json({ok:true});
+    const r=await pool.query("SELECT id,status,password_hash,pin_hash FROM users WHERE id::text=$1",[idText]);
+    if(!r.rowCount||r.rows[0].status!=="active") return res.status(401).json({error:"Member ID या पासवर्ड सही नहीं है।"});
+    const u=r.rows[0];
+    let accepted=false;
+    if(u.password_hash) accepted=await verifyPin(password,u.password_hash);
+    else if(u.pin_hash&&validPin(password)) accepted=await verifyPin(password,u.pin_hash);
+    if(!accepted) return res.status(401).json({error:"Member ID या पासवर्ड सही नहीं है।"});
+    await createSession(res,u.id,"member",req);
+    res.json({ok:true,passwordSet:Boolean(u.password_hash),needsPasswordUpdate:!u.password_hash});
   } catch(e) { next(e); }
 });
-app.post("/api/me/pin",memberOnly,async(req,res,next)=>{
-  const currentPin=String(req.body.currentPin||"");
-  const newPin=String(req.body.newPin||"");
-  const confirmPin=String(req.body.confirmPin||"");
-  if(!validPin(newPin)||newPin!==confirmPin) return res.status(400).json({error:"नया PIN और पुष्टि वाला PIN एक जैसे 6 अंक के होने चाहिए।"});
+app.post("/api/me/password",memberOnly,async(req,res,next)=>{
+  const currentPassword=String(req.body.currentPassword||"");
+  const newPassword=String(req.body.newPassword||"");
+  const confirmPassword=String(req.body.confirmPassword||"");
+  if(!validPassword(newPassword)||newPassword!==confirmPassword) return res.status(400).json({error:"कम-से-कम 8 अक्षरों का एक जैसा नया पासवर्ड दोनों जगह दर्ज करें।"});
   try {
-    const r=await pool.query("SELECT pin_hash FROM users WHERE id=$1",[req.auth.userId]);
+    const r=await pool.query("SELECT password_hash,pin_hash FROM users WHERE id=$1",[req.auth.userId]);
     if(!r.rowCount) return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
-    if(r.rows[0].pin_hash) {
-      if(!validPin(currentPin)||!(await verifyPin(currentPin,r.rows[0].pin_hash))) return res.status(401).json({error:"मौजूदा PIN सही नहीं है।"});
+    if(r.rows[0].password_hash) {
+      if(!(await verifyPin(currentPassword,r.rows[0].password_hash))) return res.status(401).json({error:"मौजूदा पासवर्ड सही नहीं है।"});
+    } else if(r.rows[0].pin_hash) {
+      if(!validPin(currentPassword)||!(await verifyPin(currentPassword,r.rows[0].pin_hash))) return res.status(401).json({error:"पुराना PIN सही नहीं है।"});
     }
-    const pinHash=await hashPin(newPin);
-    await pool.query("UPDATE users SET pin_hash=$1 WHERE id=$2",[pinHash,req.auth.userId]);
-    res.json({ok:true,message:"आपका PIN सुरक्षित रूप से सेव हो गया।"});
+    const passwordHash=await hashPin(newPassword);
+    await pool.query("UPDATE users SET password_hash=$1,pin_hash=NULL WHERE id=$2",[passwordHash,req.auth.userId]);
+    res.json({ok:true,message:"आपका नया पासवर्ड सुरक्षित रूप से सेव हो गया।"});
   } catch(e) { next(e); }
 });
 app.post("/api/logout",async(req,res,next)=>{
@@ -287,14 +295,14 @@ app.post("/api/admin/settings",adminOnly,async(req,res,next)=>{
   } catch(e) { next(e); }
 });
 app.post("/api/admin/members",adminOnly,async(req,res,next)=>{
-  const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone), pin=String(req.body.pin||"");
-  if(name.length<2||!/^\d{10}$/.test(phone)||!validPin(pin)) return res.status(400).json({error:"सही नाम, 10 अंकों का मोबाइल नंबर और 6 अंकों का PIN दें।"});
-  const pinHash=await hashPin(pin);
+  const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone), password=String(req.body.password||"");
+  if(name.length<2||!/^\d{10}$/.test(phone)||!validPassword(password)) return res.status(400).json({error:"सही नाम, 10 अंकों का मोबाइल नंबर और कम-से-कम 8 अक्षरों का पासवर्ड दें।"});
+  const passwordHash=await hashPin(password);
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
     const code=await makeReferralCode(client);
-    const r=await client.query("INSERT INTO users(name,phone,referral_code,pin_hash) VALUES($1,$2,$3,$4) RETURNING *",[name,phone,code,pinHash]);
+    const r=await client.query("INSERT INTO users(name,phone,referral_code,password_hash) VALUES($1,$2,$3,$4) RETURNING *",[name,phone,code,passwordHash]);
     await client.query("COMMIT"); res.status(201).json({ok:true,member:publicUser(r.rows[0])});
   } catch(e) {
     await client.query("ROLLBACK").catch(()=>{});
@@ -302,16 +310,16 @@ app.post("/api/admin/members",adminOnly,async(req,res,next)=>{
     next(e);
   } finally { client.release(); }
 });
-app.post("/api/admin/members/:id/pin",adminOnly,async(req,res,next)=>{
-  const pin=String(req.body.pin||"");
+app.post("/api/admin/members/:id/password",adminOnly,async(req,res,next)=>{
+  const password=String(req.body.password||"");
   const userId=Number(req.params.id);
-  if(!Number.isSafeInteger(userId)||userId<=0||!validPin(pin)) return res.status(400).json({error:"Member ID और 6 अंकों का PIN सही दें।"});
+  if(!Number.isSafeInteger(userId)||userId<=0||!validPassword(password)) return res.status(400).json({error:"Member ID और कम-से-कम 8 अक्षरों का पासवर्ड सही दें।"});
   try {
-    const pinHash=await hashPin(pin);
-    const r=await pool.query("UPDATE users SET pin_hash=$1 WHERE id=$2 RETURNING id",[pinHash,userId]);
+    const passwordHash=await hashPin(password);
+    const r=await pool.query("UPDATE users SET password_hash=$1,pin_hash=NULL WHERE id=$2 RETURNING id",[passwordHash,userId]);
     if(!r.rowCount) return res.status(404).json({error:"सदस्य नहीं मिला।"});
     await pool.query("DELETE FROM sessions WHERE user_id=$1 AND role='member'",[userId]);
-    res.json({ok:true,message:"PIN रीसेट हो गया। पुराने लॉगिन सत्र बंद कर दिए गए हैं।"});
+    res.json({ok:true,message:"पासवर्ड रीसेट हो गया। पुराने लॉगिन सत्र बंद कर दिए गए हैं।"});
   } catch(e) { next(e); }
 });
 app.patch("/api/admin/members/:id",adminOnly,async(req,res,next)=>{
@@ -355,6 +363,7 @@ async function init() {
   const schema =
     "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,pin_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_hash TEXT;" +
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;" +
     "CREATE TABLE IF NOT EXISTS transactions(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id),type VARCHAR(32) NOT NULL,amount BIGINT NOT NULL,note VARCHAR(160),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS transfer_requests(request_id UUID PRIMARY KEY,sender_id BIGINT NOT NULL REFERENCES users(id),recipient_id BIGINT NOT NULL REFERENCES users(id),amount BIGINT NOT NULL CHECK(amount>0),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,device_label VARCHAR(100),expires_at TIMESTAMPTZ NOT NULL);" +
