@@ -113,6 +113,17 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 .intro-bottom{margin:68px 0 0;padding:34px;border:1px solid #9d7a48;border-radius:24px;text-align:center;background:radial-gradient(circle at 50% 0,#a57b4033,transparent 55%),linear-gradient(120deg,#18283c,#172338)}
 .intro-bottom h2{font-size:clamp(25px,4vw,36px);margin:0 0 8px}.intro-bottom p{color:#b8c5d5;margin:0 auto 20px;max-width:600px}
 .intro-footer{padding:28px 16px 10px;text-align:center;color:#7f91a8;font-size:11px}
+.feature-panel{border:1px solid #3b5068;border-radius:18px;background:linear-gradient(145deg,#182a40e8,#101c2de8);padding:20px;margin:16px 0}
+.feature-panel h2{margin:0 0 12px;font-size:18px}
+.notification-item,.ticket-item{padding:13px 0;border-bottom:1px solid #33465d}
+.notification-item:last-child,.ticket-item:last-child{border-bottom:0}
+.notification-item.unread{border-left:3px solid var(--gold);padding-left:12px}
+.notification-item p,.ticket-item p{margin:5px 0;color:#b8c5d5;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ticket-status{font-size:10px;padding:4px 8px;border-radius:20px;background:#1e493d;color:#9ae7c6}
+.ticket-status.in_progress{background:#4b3b20;color:#f6d48d}
+.ticket-status.resolved{background:#29384d;color:#c6d5e8}
+.analytics-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+@media(max-width:600px){.analytics-extra{grid-template-columns:1fr}}
 @media(max-width:780px){.intro-hero{grid-template-columns:1fr;min-height:0;padding:34px 25px}.intro-art{min-height:260px}.intro-orbit{width:245px}.intro-cards,.intro-steps{grid-template-columns:1fr}.intro-section{padding-top:58px}}
 @media(prefers-reduced-motion:reduce){.intro-orbit{animation:none}}
 
@@ -179,7 +190,7 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 <section id="memberView" class="hidden">
   <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
   <div class="dashboard-banner"><div><div class="banner-kicker">✦ DWC REWARD FEST ✦</div><h2>आपका मेंबर सफ़र, अब और शानदार!</h2><p>अपना बैलेंस देखें, दोस्तों को आमंत्रित करें और नए मेंबर रिवॉर्ड्स पर नज़र रखें। सभी Points ऐप के अंदर इस्तेमाल के लिए हैं।</p></div><div class="banner-seal">BONUS<br>ZONE</div></div>
-  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a></nav>
+  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a><a href="#notificationsCard">♧ Notifications</a><a href="#supportCard">? Support</a><a href="#passwordManagement">⌑ Security</a></nav>
   <div class="grid">
     <div class="stat"><small>Token Balance</small><strong id="balance">0</strong></div>
     <div class="stat"><small>Member ID</small><strong id="memberId" style="font-size:18px">—</strong></div>
@@ -207,7 +218,11 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
   </form></div>
   <div class="card section" id="transferCard"><h2>पॉइंट ट्रांसफर | Transfer Points</h2><p class="muted tiny">किसी सक्रिय सदस्य का Referral Code डालकर उसके खाते में पॉइंट भेजें। यह केवल ऐप के अंदर के पॉइंट हैं—UPI, बैंक या नकद ट्रांसफर नहीं।</p><form id="transferForm"><div class="two"><div class="field"><label for="transferReferral">प्राप्तकर्ता का Referral Code</label><input id="transferReferral" maxlength="24" placeholder="जैसे DWC1A2B3C4D" autocapitalize="characters" required></div><div class="field"><label for="transferAmount">कितने पॉइंट भेजें</label><input id="transferAmount" type="number" min="1" max="1000000" step="1" placeholder="पॉइंट की संख्या" required></div></div><button class="btn" id="transferBtn" type="submit">पॉइंट भेजें</button><div class="message" id="transferMsg"></div></form></div>
   <div class="card section" id="historyCard"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
-  <div class="row" style="align-items:flex-start"><span class="muted tiny" id="deviceInfo">इस डिवाइस पर लॉगिन: —</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
+  <div class="two section">
+    <section class="card" id="notificationsCard"><div class="row"><h2>Notifications</h2><button class="btn secondary" id="refreshNotifications" type="button">Refresh</button></div><div id="notificationsList" class="muted tiny">लोड हो रहा है...</div></section>
+    <section class="card" id="supportCard"><h2>Help & Support Center</h2><p class="muted tiny">अपनी समस्या दर्ज करें। Admin आपके टिकट का स्टेटस अपडेट कर सकता है।</p><form id="supportForm"><div class="field"><label for="supportSubject">विषय</label><input id="supportSubject" maxlength="100" minlength="4" placeholder="जैसे Login में समस्या" required></div><div class="field"><label for="supportMessage">समस्या का विवरण</label><textarea id="supportMessage" maxlength="2000" minlength="10" rows="3" required style="width:100%;border:1px solid #354860;border-radius:11px;background:#0d1828;color:white;padding:13px;font:inherit"></textarea></div><button class="btn" id="supportSubmitBtn">Ticket जमा करें</button><div class="message" id="supportMsg"></div></form><div class="fineprint"><strong>मेरे Support Tickets</strong><div id="supportTicketsList" class="muted tiny">लोड हो रहा है...</div></div></section>
+  </div>
+  <div class="row" style="align-items:flex-start"><span class="muted tiny" id="deviceInfo">इस डिवाइस पर लॉगिन: —</span><div class="actions"><button class="btn secondary" id="revokeOtherSessions" type="button">अन्य डिवाइस से Logout</button><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div></div>
 </section>
 
 <section id="adminView" class="hidden">
@@ -219,12 +234,15 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
       <div class="stat"><small>Active Members</small><strong id="statActive">0</strong></div>
       <div class="stat"><small>Total Tokens</small><strong id="statTokens">0</strong></div>
     </div>
+    <div class="analytics-extra"><div class="stat"><small>Joined This Month</small><strong id="statMonth">0</strong></div><div class="stat"><small>Total Transactions</small><strong id="statTransactions">0</strong></div></div>
     <div class="admin-layout">
       <div class="card"><h2>नया सदस्य जोड़ें | Add New Member</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><div class="field"><label>सदस्य का पासवर्ड (कम-से-कम 8 अक्षर)</label><input id="newMemberPassword" type="password" required minlength="8" maxlength="128"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
       <div class="card"><h2>सदस्य पासवर्ड रीसेट | Reset Member Password</h2><form id="passwordResetForm"><div class="field"><label>Member ID (DWC के बाद के अंक)</label><input id="passwordResetMemberId" type="number" min="1" required placeholder="जैसे 1001"></div><div class="field"><label>नया पासवर्ड (कम-से-कम 8 अक्षर)</label><input id="passwordResetValue" type="password" minlength="8" maxlength="128" required></div><button class="btn">पासवर्ड रीसेट करें</button><div class="message" id="passwordResetMsg"></div></form><p class="muted tiny">रीसेट होने पर उस सदस्य के पुराने लॉगिन सत्र बंद हो जाएँगे। नया पासवर्ड सदस्य को सुरक्षित तरीके से दें।</p></div>
       <div class="card"><h2>टोकन सेटिंग | Token Settings</h2><form id="settingsForm"><div class="field"><label>Welcome Bonus</label><input id="welcomeBonus" type="number" min="0" max="1000000" required></div><div class="field"><label>Referral Reward</label><input id="referralReward" type="number" min="0" max="1000000" required></div><button class="btn">Settings Save करें</button><div class="message" id="settingsMsg"></div></form></div>
       <div class="card wide"><h2>टोकन में बदलाव | Adjust Tokens</h2><form id="tokenForm"><div class="two"><div class="field"><label>Member ID</label><input id="tokenUserId" type="number" min="1" placeholder="जैसे 1001" required></div><div class="field"><label>Token Amount (+ / -)</label><input id="tokenAmount" type="number" min="-1000000" max="1000000" required></div></div><div class="field"><label>विवरण</label><input id="tokenNote" maxlength="120" placeholder="Admin adjustment"></div><button class="btn">Token Update करें</button><div class="message" id="tokenMsg"></div></form></div>
       <div class="card wide"><div class="row"><h2>सदस्य सूची | Member List</h2><button class="btn secondary" id="refreshAdmin">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>Referral</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
+      <div class="card wide"><h2>सदस्य सूचना भेजें | Notification Broadcast</h2><form id="broadcastForm"><div class="field"><label for="broadcastTitle">शीर्षक</label><input id="broadcastTitle" maxlength="100" minlength="3" required></div><div class="field"><label for="broadcastMessage">संदेश</label><textarea id="broadcastMessage" rows="3" maxlength="1000" minlength="5" required style="width:100%;border:1px solid #354860;border-radius:11px;background:#0d1828;color:white;padding:13px;font:inherit"></textarea></div><button class="btn">सभी सक्रिय सदस्यों को भेजें</button><div class="message" id="broadcastMsg"></div></form></div>
+      <div class="card wide"><div class="row"><h2>Support Tickets</h2><button class="btn secondary" id="loadTickets" type="button">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Member</th><th>Issue</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminTicketsBody"></tbody></table></div></div>
       <div class="card wide"><div class="row"><h2>हाल के लेन-देन | Recent Transactions</h2><button class="btn secondary" id="loadTx">Load</button></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead><tbody id="adminTxBody"></tbody></table></div></div>
     </div>
     <div class="row" style="margin-top:18px"><span class="muted tiny">Admin session</span><button class="btn secondary" id="adminLogout">लॉगआउट | Logout</button></div>
@@ -247,6 +265,16 @@ async function api(url,opts={}) {
 function msg(id,text,ok=false){$(id).textContent=text||"";$(id).style.color=ok?"var(--green)":"var(--red)";}
 function show(id){["introView","homeView","memberView","adminView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function showAdminPanel(yes){$("adminLogin").classList.toggle("hidden",yes);$("adminPanel").classList.toggle("hidden",!yes);}
+function ticketStatusLabel(s){return ({open:"Open",in_progress:"In Progress",resolved:"Resolved"})[s]||s;}
+async function loadNotifications(){
+  const d=await api("/api/me/notifications");
+  $("notificationsList").innerHTML=d.notifications.length?d.notifications.map(n=>"<article class='notification-item "+(n.read_at?"":"unread")+"'><div class='row'><strong>"+esc(n.title)+"</strong><span class='muted tiny'>"+date(n.created_at)+"</span></div><p>"+esc(n.message)+"</p>"+(n.read_at?"":"<button class='btn secondary' type='button' data-read-notice='"+Number(n.id)+"'>Mark read</button>")+"</article>").join(""):"अभी कोई notification नहीं है।";
+  $("notificationsList").querySelectorAll("[data-read-notice]").forEach(b=>b.addEventListener("click",async()=>{try{await api("/api/me/notifications/"+b.dataset.readNotice+"/read",{method:"POST"});await loadNotifications();}catch(e){alert(e.message);}}));
+}
+async function loadSupportTickets(){
+  const d=await api("/api/me/support-tickets");
+  $("supportTicketsList").innerHTML=d.tickets.length?d.tickets.map(t=>"<article class='ticket-item'><div class='row'><strong>#"+Number(t.id)+" · "+esc(t.subject)+"</strong><span class='ticket-status "+esc(t.status)+"'>"+ticketStatusLabel(t.status)+"</span></div><p>"+esc(t.message)+"</p><span class='muted tiny'>Updated: "+date(t.updated_at)+"</span></article>").join(""):"आपने अभी कोई ticket नहीं बनाया है।";
+}
 
 function enterMemberPortal(){show("homeView");window.scrollTo({top:0,behavior:"smooth"});}
 async function loadPublicStats(){try{const d=await api("/api/public/stats");$("publicMemberCount").textContent=Number(d.totalMembers||0).toLocaleString("en-IN");}catch{$("publicMemberCount").textContent="—";}}
@@ -272,6 +300,7 @@ async function loadMember(){
   $("referralsBody").innerHTML=d.referrals.length?d.referrals.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='2' class='muted'>अभी कोई referral नहीं है।</td></tr>";
   const txLabels={welcome:"स्वागत पॉइंट",referral:"रेफरल इनाम",admin_credit:"एडमिन द्वारा जोड़े गए",admin_debit:"एडमिन द्वारा घटाए गए",transfer_sent:"भेजे गए पॉइंट",transfer_received:"प्राप्त पॉइंट"};
   $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(txLabels[x.type]||x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
+  await Promise.all([loadNotifications(),loadSupportTickets()]);
   show("memberView");
 }
 $("loginForm").addEventListener("submit",async e=>{
@@ -323,7 +352,7 @@ $("logoutBtn").addEventListener("click",async()=>{await api("/api/logout",{metho
 
 async function loadAdmin(){
   const d=await api("/api/admin/summary");showAdminPanel(true);
-  $("statTotal").textContent=d.stats.total;$("statActive").textContent=d.stats.active;$("statTokens").textContent=Number(d.stats.tokens).toLocaleString("en-IN");
+  $("statTotal").textContent=d.stats.total;$("statActive").textContent=d.stats.active;$("statTokens").textContent=Number(d.stats.tokens).toLocaleString("en-IN");$("statMonth").textContent=Number(d.stats.joined_this_month||0).toLocaleString("en-IN");$("statTransactions").textContent=Number(d.stats.transaction_count||0).toLocaleString("en-IN");
   $("welcomeBonus").value=d.settings.welcome_bonus??10;$("referralReward").value=d.settings.referral_reward??50;
   $("membersBody").innerHTML=d.members.length?d.members.map(u=>"<tr><td>"+esc(u.memberId)+"</td><td>"+esc(u.name)+"</td><td>"+esc(u.phone)+"</td><td>"+esc(u.referralCode)+"</td><td>"+Number(u.balance).toLocaleString("en-IN")+"</td><td><span class='pill "+(u.status==="active"?"":"off")+"'>"+esc(u.status)+"</span></td><td><button class='btn secondary' data-id='"+Number(u.memberId.replace("DWC",""))+"' data-status='"+(u.status==="active"?"suspended":"active")+"'>"+(u.status==="active"?"Suspend":"Activate")+"</button></td></tr>").join(""):"<tr><td colspan='7' class='muted'>अभी कोई सदस्य नहीं है।</td></tr>";
   $("membersBody").querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",async()=>{try{await api("/api/admin/members/"+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status})});await loadAdmin();}catch(e){alert(e.message);}}));
@@ -339,9 +368,19 @@ $("passwordResetForm").addEventListener("submit",async e=>{
 });
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({welcome_bonus:$("welcomeBonus").value,referral_reward:$("referralReward").value})});msg("settingsMsg","Settings save हो गईं।",true);}catch(err){msg("settingsMsg",err.message);}});
 $("tokenForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/tokens",{method:"POST",body:JSON.stringify({userId:$("tokenUserId").value,amount:$("tokenAmount").value,note:$("tokenNote").value})});msg("tokenMsg","Token balance update हो गया।",true);$("tokenForm").reset();await loadAdmin();}catch(err){msg("tokenMsg",err.message);}});
+async function loadAdminTickets(){
+  const d=await api("/api/admin/support-tickets");
+  $("adminTicketsBody").innerHTML=d.tickets.length?d.tickets.map(t=>"<tr><td>#"+Number(t.id)+"<br><span class='muted tiny'>"+date(t.created_at)+"</span></td><td>"+esc(t.name)+"<br><span class='muted tiny'>"+esc(t.phone)+"</span></td><td><strong>"+esc(t.subject)+"</strong><br><span class='muted tiny'>"+esc(t.message)+"</span></td><td>"+ticketStatusLabel(t.status)+"</td><td><select data-ticket-status='"+Number(t.id)+"' style='max-width:140px;background:#0d1828;color:white;padding:8px;border:1px solid #354860;border-radius:8px'><option value='open' "+(t.status==="open"?"selected":"")+">Open</option><option value='in_progress' "+(t.status==="in_progress"?"selected":"")+">In Progress</option><option value='resolved' "+(t.status==="resolved"?"selected":"")+">Resolved</option></select></td></tr>").join(""):"<tr><td colspan='5'>अभी कोई Support Ticket नहीं है।</td></tr>";
+  $("adminTicketsBody").querySelectorAll("select[data-ticket-status]").forEach(sel=>sel.addEventListener("change",async()=>{try{await api("/api/admin/support-tickets/"+sel.dataset.ticketStatus,{method:"PATCH",body:JSON.stringify({status:sel.value})});await loadAdminTickets();}catch(e){alert(e.message);}}));
+}
+$("loadTickets").addEventListener("click",()=>loadAdminTickets().catch(e=>alert(e.message)));
+$("broadcastForm").addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/admin/notifications",{method:"POST",body:JSON.stringify({title:$ ("broadcastTitle").value,message:$ ("broadcastMessage").value})});$("broadcastForm").reset();msg("broadcastMsg",d.recipients+" सक्रिय सदस्यों को notification भेजा गया।",true);}catch(err){msg("broadcastMsg",err.message);}});
 $("refreshAdmin").addEventListener("click",()=>loadAdmin().catch(e=>alert(e.message)));
 $("loadTx").addEventListener("click",async()=>{try{const d=await api("/api/admin/transactions");$("adminTxBody").innerHTML=d.transactions.map(x=>"<tr><td>"+esc(x.name)+"<br><span class='muted'>"+esc(x.phone)+"</span></td><td>"+esc(x.type)+"</td><td>"+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+esc(x.note||"—")+"</td><td>"+date(x.created_at)+"</td></tr>").join("")||"<tr><td colspan='5'>No transactions</td></tr>";}catch(e){alert(e.message);}});
 $("adminLogout").addEventListener("click",async()=>{await api("/api/logout",{method:"POST"});location.reload();});
+$("refreshNotifications").addEventListener("click",()=>loadNotifications().catch(e=>msg("copyMsg",e.message)));
+$("supportForm").addEventListener("submit",async e=>{e.preventDefault();$("supportSubmitBtn").disabled=true;try{const d=await api("/api/me/support-tickets",{method:"POST",body:JSON.stringify({subject:$("supportSubject").value,message:$("supportMessage").value})});$("supportForm").reset();msg("supportMsg","Ticket #"+d.ticket.id+" जमा हो गया।",true);await loadSupportTickets();}catch(err){msg("supportMsg",err.message);}finally{$("supportSubmitBtn").disabled=false;}});
+$("revokeOtherSessions").addEventListener("click",async()=>{if(!confirm("दूसरे सभी डिवाइस के लॉगिन बंद करें?"))return;try{const d=await api("/api/me/sessions/revoke-others",{method:"POST"});alert(d.message);}catch(e){alert(e.message);}});
 
 (async()=>{
   if(isAdmin){
