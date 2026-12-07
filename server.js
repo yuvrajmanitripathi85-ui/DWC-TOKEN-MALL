@@ -149,12 +149,13 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000) return res.status(400).json({error:"1 से 1000000 तक पॉइंट भेज सकते हैं।"});
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return res.status(400).json({error:"ट्रांसफर अनुरोध सही नहीं है। दोबारा प्रयास करें।"});
   const senderId=Number(req.auth.userId);
+  let recipientId=0;
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
     const target=await client.query("SELECT id,referral_code,status FROM users WHERE referral_code=$1",[referralCode]);
     if(!target.rowCount) { await client.query("ROLLBACK"); return res.status(404).json({error:"यह Referral Code किसी सदस्य का नहीं मिला।"}); }
-    const recipientId=Number(target.rows[0].id);
+    recipientId=Number(target.rows[0].id);
     if(recipientId===senderId) { await client.query("ROLLBACK"); return res.status(400).json({error:"आप अपने ही खाते में पॉइंट नहीं भेज सकते।"}); }
 
     const locked=await client.query("SELECT id,name,status,balance FROM users WHERE id=ANY($1::bigint[]) ORDER BY id FOR UPDATE",[[senderId,recipientId]]);
@@ -187,7 +188,7 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
     await client.query("ROLLBACK").catch(()=>{});
     if(e.code==="23505") {
       const prior=await pool.query("SELECT sender_id,recipient_id,amount FROM transfer_requests WHERE request_id=$1",[requestId]).catch(()=>({rows:[]}));
-      if(prior.rows&&prior.rows.length&&Number(prior.rows[0].sender_id)===senderId&&Number(prior.rows[0].recipient_id)===Number(req.body.recipientId)&&Number(prior.rows[0].amount)===amount) return res.json({ok:true,duplicate:true,message:"यह ट्रांसफर पहले ही पूरा हो चुका है।"});
+      if(prior.rows&&prior.rows.length&&Number(prior.rows[0].sender_id)===senderId&&Number(prior.rows[0].recipient_id)===recipientId&&Number(prior.rows[0].amount)===amount) return res.json({ok:true,duplicate:true,message:"यह ट्रांसफर पहले ही पूरा हो चुका है।"});
     }
     next(e);
   } finally { client.release(); }
