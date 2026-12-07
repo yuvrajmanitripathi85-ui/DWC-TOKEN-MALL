@@ -24,6 +24,52 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
 .hidden{display:none!important}
 @media(max-width:700px){header{padding:13px 18px}main{margin-top:25px}.card{padding:19px}.grid{grid-template-columns:1fr 1fr}.two,.admin-layout{grid-template-columns:1fr}.admin-layout .wide{grid-column:auto}.hero h1{font-size:34px}.stat strong{font-size:23px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr}.brand{font-size:13px}.header-link{padding:7px 10px}}
+
+/* Premium rewards dashboard refresh */
+body{background:radial-gradient(ellipse at 12% -10%,#34304f 0,transparent 32%),radial-gradient(ellipse at 94% 4%,#173f50 0,transparent 31%),linear-gradient(150deg,#080f1d,#0b1423 58%,#0d192a)}
+header{box-shadow:0 12px 34px #0004;border-bottom-color:#33465d}
+.mark{border-radius:15px;background:linear-gradient(140deg,#3b3156,#122b3d);border-color:#c19a54;box-shadow:0 0 0 4px #caa75b12,0 10px 28px #0007}
+.hero{margin-top:34px}
+.hero h1{text-shadow:0 8px 32px #e7b85b18}
+.card{background:linear-gradient(145deg,#192b43eF,#101b2deF);border-color:#344961;box-shadow:0 20px 55px #0005,inset 0 1px #ffffff08}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#1b3049,#101c2e);border-color:#42546a;box-shadow:0 12px 32px #0003}
+.stat:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-38px;top:-48px;background:#e7b85b12;filter:blur(2px)}
+.stat strong{letter-spacing:.02em}
+.btn{transition:transform .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.dashboard-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:hidden;margin:18px 0 14px;padding:24px 26px;border-radius:22px;border:1px solid #9e7e48;background:radial-gradient(circle at 88% 10%,#8f683b55,transparent 34%),linear-gradient(115deg,#302343,#173449 58%,#1d2737);box-shadow:0 18px 42px #0005}
+.dashboard-banner:before{content:"";position:absolute;inset:-60% auto -60% -20%;width:25%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,#ffffff10,transparent);animation:dwcShine 7s linear infinite}
+@keyframes dwcShine{0%{left:-30%}100%{left:130%}}
+.banner-kicker{font-size:10px;letter-spacing:.2em;font-weight:900;color:#f4ce83}
+.dashboard-banner h2{position:relative;margin:5px 0;font-size:clamp(19px,3vw,27px);line-height:1.2}
+.dashboard-banner p{position:relative;margin:0;color:#d0d6e1;font-size:12px;max-width:590px}
+.banner-seal{flex:0 0 86px;width:86px;height:86px;display:grid;place-items:center;text-align:center;border-radius:50%;border:1px dashed #f1ce8c;color:#ffdfa2;font-size:12px;font-weight:900;line-height:1.25;transform:rotate(9deg);background:#fff0;box-shadow:0 0 0 7px #f4d18b10,inset 0 0 24px #f4d18b18}
+.dashboard-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.dashboard-nav a{color:#d9e4f1;text-decoration:none;font-size:11px;font-weight:800;padding:8px 13px;border:1px solid #334b64;border-radius:30px;background:#12243a}
+.dashboard-nav a:hover{border-color:#caa45e;color:#ffdf9a}
+.reward-zone{position:relative;overflow:hidden}
+.reward-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.reward-heading h2{margin:0}
+.reward-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.reward-tag{border:1px solid #927341;border-radius:30px;padding:6px 10px;color:#f6d48d;font-size:10px;font-weight:900;letter-spacing:.1em}
+.coupon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.coupon-card{position:relative;min-width:0;min-height:170px;padding:14px 12px 12px;border:1px solid #49556a;border-radius:15px;background:linear-gradient(150deg,#27334a,#172237);overflow:hidden}
+.coupon-card:before,.coupon-card:after{content:"";position:absolute;top:62%;width:16px;height:16px;border-radius:50%;background:#101b2b;border:1px solid #46566a}
+.coupon-card:before{left:-9px}.coupon-card:after{right:-9px}
+.coupon-card.featured{border-color:#bd9656;background:linear-gradient(150deg,#463a2c,#1c2a3b)}
+.coupon-card.soon{opacity:.86;background:linear-gradient(150deg,#202c40,#172235)}
+.coupon-code{display:block;color:#dfbd7b;font-size:9px;letter-spacing:.12em;font-weight:900}
+.coupon-card h3{margin:8px 0 4px;font-size:14px;line-height:1.15}
+.coupon-card p{margin:0;color:#b8c5d5;font-size:10px;line-height:1.45}
+.coupon-value{display:block;margin:11px 0 5px;color:#ffe1a3;font-weight:900;font-size:19px;line-height:1}
+.coupon-value small{font-size:9px;letter-spacing:.12em}
+.coupon-status{display:inline-block;margin-top:7px;border-radius:30px;padding:4px 8px;background:#1e493d;color:#9ae7c6;font-size:9px;font-weight:900}
+.soon .coupon-status{background:#303c50;color:#c1ccdc}
+.coupon-foot{padding-top:9px;margin-top:9px;border-top:1px dashed #647086;color:#8e9eb2;font-size:9px}
+@media(max-width:850px){.coupon-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard-banner{padding:19px}.banner-seal{width:70px;height:70px;flex-basis:70px;font-size:10px}.coupon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.coupon-card{min-height:158px}}
+@media(max-width:390px){.dashboard-banner{align-items:flex-start}.banner-seal{margin-top:7px}.dashboard-nav a{font-size:10px;padding:7px 10px}.coupon-grid{gap:7px}.coupon-card{padding:12px 10px}}
+
 </style>
 </head>
 <body>
@@ -49,22 +95,35 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
 
 <section id="memberView" class="hidden">
   <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
+  <div class="dashboard-banner"><div><div class="banner-kicker">✦ DWC REWARD FEST ✦</div><h2>आपका मेंबर सफ़र, अब और शानदार!</h2><p>अपना बैलेंस देखें, दोस्तों को आमंत्रित करें और नए मेंबर रिवॉर्ड्स पर नज़र रखें। सभी Points ऐप के अंदर इस्तेमाल के लिए हैं।</p></div><div class="banner-seal">BONUS<br>ZONE</div></div>
+  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a></nav>
   <div class="grid">
     <div class="stat"><small>Token Balance</small><strong id="balance">0</strong></div>
     <div class="stat"><small>Member ID</small><strong id="memberId" style="font-size:18px">—</strong></div>
     <div class="stat"><small>Referral Code</small><strong id="refCode" style="font-size:18px">—</strong></div>
   </div>
+  <section class="card reward-zone section" id="rewardZone">
+    <div class="reward-heading"><div><h2>कूपन और रिवॉर्ड ज़ोन</h2><p>आपके लिए पाँच खास रिवॉर्ड कार्ड</p></div><span class="reward-tag">✦ 5 SPECIAL REWARDS</span></div>
+    <div class="coupon-grid">
+      <article class="coupon-card featured"><span class="coupon-code">DWC · WELCOME</span><h3>Welcome Gift</h3><p>नए सदस्य के स्वागत के लिए</p><strong class="coupon-value">+<span id="welcomeCouponAmount">10</span> <small>POINTS</small></strong><span class="coupon-status">✓ AUTO CREDIT</span><div class="coupon-foot">पंजीकरण पर अपने आप जुड़ता है</div></article>
+      <article class="coupon-card featured"><span class="coupon-code">DWC · REFER</span><h3>Refer & Earn</h3><p>सफल आमंत्रण पर रिवॉर्ड</p><strong class="coupon-value">+<span id="referralCouponAmount">50</span> <small>POINTS</small></strong><span class="coupon-status">✓ ACTIVE</span><div class="coupon-foot">रिवॉर्ड एडमिन सेटिंग के अनुसार</div></article>
+      <article class="coupon-card soon"><span class="coupon-code">DWC · BUMPER</span><h3>Bumper Drop</h3><p>खास सरप्राइज़ रिवॉर्ड इवेंट</p><strong class="coupon-value">✦ SURPRISE</strong><span class="coupon-status">COMING SOON</span><div class="coupon-foot">इवेंट शुरू होने पर जानकारी मिलेगी</div></article>
+      <article class="coupon-card soon"><span class="coupon-code">DWC · GOLD</span><h3>Golden Pass</h3><p>मेंबर्स के लिए विशेष ऑफ़र्स</p><strong class="coupon-value">✦ GOLD</strong><span class="coupon-status">COMING SOON</span><div class="coupon-foot">नई सुविधाएँ जल्द जोड़ी जाएँगी</div></article>
+      <article class="coupon-card soon"><span class="coupon-code">DWC · MILESTONE</span><h3>Milestone Star</h3><p>मेंबर उपलब्धियों का रिवॉर्ड</p><strong class="coupon-value">✦ STAR</strong><span class="coupon-status">COMING SOON</span><div class="coupon-foot">अभी कोई क्लेम या कटौती नहीं</div></article>
+    </div>
+    <div class="fineprint">नोट: चालू रिवॉर्ड की मात्रा एडमिन सेटिंग से तय होती है। “Coming Soon” कार्ड अभी सक्रिय नहीं हैं और उनसे कोई Points नहीं मिलते।</div>
+  </section>
   <div class="two">
     <div class="card"><div class="row"><h2>सदस्य जानकारी | Member Details</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyMemberId">Member ID कॉपी करें</button><button class="btn secondary" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
-    <div class="card"><h2>रेफरल जानकारी | Referral Details</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
+    <div class="card" id="referralCard"><h2>रेफरल जानकारी | Referral Details</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
   </div>
   <div class="card section" id="passwordManagement"><h2>खाता सुरक्षा | पासवर्ड सुरक्षा</h2><p class="muted tiny" id="passwordHelp">अपना पासवर्ड बनाएँ या बदलें। कम-से-कम 8 अक्षर रखें।</p><form id="passwordForm">
     <div class="field" id="currentPasswordField"><label for="currentPassword">मौजूदा पासवर्ड या पुराना PIN</label><input id="currentPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="मौजूदा पासवर्ड / पुराना 6 अंकों का PIN"></div>
     <div class="two"><div class="field"><label for="newPassword">नया पासवर्ड</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="नया पासवर्ड" required></div><div class="field"><label for="confirmNewPassword">पासवर्ड दोबारा</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="पासवर्ड की पुष्टि" required></div></div>
     <button class="btn" id="passwordSaveBtn" type="submit">पासवर्ड सेव करें</button><div class="message" id="passwordMsg"></div>
   </form></div>
-  <div class="card section"><h2>पॉइंट ट्रांसफर | Transfer Points</h2><p class="muted tiny">किसी सक्रिय सदस्य का Referral Code डालकर उसके खाते में पॉइंट भेजें। यह केवल ऐप के अंदर के पॉइंट हैं—UPI, बैंक या नकद ट्रांसफर नहीं।</p><form id="transferForm"><div class="two"><div class="field"><label for="transferReferral">प्राप्तकर्ता का Referral Code</label><input id="transferReferral" maxlength="24" placeholder="जैसे DWC1A2B3C4D" autocapitalize="characters" required></div><div class="field"><label for="transferAmount">कितने पॉइंट भेजें</label><input id="transferAmount" type="number" min="1" max="1000000" step="1" placeholder="पॉइंट की संख्या" required></div></div><button class="btn" id="transferBtn" type="submit">पॉइंट भेजें</button><div class="message" id="transferMsg"></div></form></div>
-  <div class="card section"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
+  <div class="card section" id="transferCard"><h2>पॉइंट ट्रांसफर | Transfer Points</h2><p class="muted tiny">किसी सक्रिय सदस्य का Referral Code डालकर उसके खाते में पॉइंट भेजें। यह केवल ऐप के अंदर के पॉइंट हैं—UPI, बैंक या नकद ट्रांसफर नहीं।</p><form id="transferForm"><div class="two"><div class="field"><label for="transferReferral">प्राप्तकर्ता का Referral Code</label><input id="transferReferral" maxlength="24" placeholder="जैसे DWC1A2B3C4D" autocapitalize="characters" required></div><div class="field"><label for="transferAmount">कितने पॉइंट भेजें</label><input id="transferAmount" type="number" min="1" max="1000000" step="1" placeholder="पॉइंट की संख्या" required></div></div><button class="btn" id="transferBtn" type="submit">पॉइंट भेजें</button><div class="message" id="transferMsg"></div></form></div>
+  <div class="card section" id="historyCard"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
   <div class="row" style="align-items:flex-start"><span class="muted tiny" id="deviceInfo">इस डिवाइस पर लॉगिन: —</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
 </section>
 
@@ -115,6 +174,8 @@ async function loadMember(){
   $("profileName").textContent=u.name;$("profilePhone").textContent=u.phone;$("createdAt").textContent=date(u.createdAt);
   $("statusPill").textContent=u.status==="active"?"Active":"Suspended";
   $("deviceInfo").textContent="इस डिवाइस पर: "+(d.deviceLabel||"यह ब्राउज़र")+" · Member ID: "+u.memberId+" · Referral Code: "+u.referralCode;
+  $("welcomeCouponAmount").textContent=Number(d.rewards?.welcomeBonus??10).toLocaleString("en-IN");
+  $("referralCouponAmount").textContent=Number(d.rewards?.referralReward??50).toLocaleString("en-IN");
   $("currentPasswordField").classList.toggle("hidden",!d.passwordSet&&!d.legacyPinSet);
   $("passwordHelp").textContent=d.passwordSet?"पासवर्ड बदलने के लिए मौजूदा पासवर्ड और नया पासवर्ड भरें.":(d.legacyPinSet?"पुराना 6 अंकों का PIN देकर नया पासवर्ड बनाएँ।":"इस पुराने खाते के लिए नया पासवर्ड बनाएँ।");
   $("refCount").textContent=d.referrals.length;
@@ -180,11 +241,11 @@ async function loadAdmin(){
 $("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();$("adminLoginBtn").disabled=true;msg("adminLoginMsg","Login हो रहा है...");try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("adminPassword").value})});await loadAdmin();}catch(err){msg("adminLoginMsg",err.message);}finally{$("adminLoginBtn").disabled=false;}});
 $("addMemberForm").addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/admin/members",{method:"POST",body:JSON.stringify({name:$("newName").value,phone:$("newPhone").value,password:$("newMemberPassword").value})});msg("addMsg","सदस्य बन गया: "+d.member.memberId+" · Code: "+d.member.referralCode,true);$("addMemberForm").reset();await loadAdmin();}catch(err){msg("addMsg",err.message);}});
 $("passwordResetForm").addEventListener("submit",async e=>{
-  e.preventDefault();msg("pinResetMsg","PIN रीसेट हो रहा है...");
+  e.preventDefault();msg("passwordResetMsg","PIN रीसेट हो रहा है...");
   try{
     const d=await api("/api/admin/members/"+$("passwordResetMemberId").value+"/password",{method:"POST",body:JSON.stringify({password:$("passwordResetValue").value})});
     $("passwordResetForm").reset();msg("passwordResetMsg",d.message,true);
-  }catch(err){msg("pinResetMsg",err.message);}
+  }catch(err){msg("passwordResetMsg",err.message);}
 });
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({welcome_bonus:$("welcomeBonus").value,referral_reward:$("referralReward").value})});msg("settingsMsg","Settings save हो गईं।",true);}catch(err){msg("settingsMsg",err.message);}});
 $("tokenForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/tokens",{method:"POST",body:JSON.stringify({userId:$("tokenUserId").value,amount:$("tokenAmount").value,note:$("tokenNote").value})});msg("tokenMsg","Token balance update हो गया।",true);$("tokenForm").reset();await loadAdmin();}catch(err){msg("tokenMsg",err.message);}});
