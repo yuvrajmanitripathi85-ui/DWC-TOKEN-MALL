@@ -120,6 +120,14 @@ function pinLoginRateLimit(req,res,next) {
   recent.push(now); pinLoginHits.set(key,recent); next();
 }
 
+app.get("/api/public/stats",async(req,res,next)=>{
+  try {
+    const r=await pool.query("SELECT COUNT(*) FILTER (WHERE status='active')::int AS active_members FROM users");
+    res.set("Cache-Control","no-store");
+    res.json({activeMembers:r.rows[0].active_members});
+  } catch(e) { next(e); }
+});
+
 app.get("/health",async(req,res)=>{
   try { await pool.query("SELECT 1"); res.json({ok:true,app:"DWC TOKEN MALL"}); }
   catch { res.status(503).json({ok:false}); }
