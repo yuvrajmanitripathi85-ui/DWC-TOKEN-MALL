@@ -31,11 +31,11 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
 <main>
 <section id="homeView">
   <div class="hero"><div class="eyebrow">WELCOME TO DWC TOKEN MALL</div><h1>आपका अपना डिजिटल मेंबर अकाउंट</h1><p>अपना नाम और मोबाइल नंबर दर्ज करें। आपका Member ID और Referral Code अपने आप बन जाएगा।</p></div>
-  <div class="card narrow"><h2>नया सदस्य पंजीकरण</h2><form id="registerForm">
-    <div class="field"><label for="name">पूरा नाम</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="अपना नाम लिखें" required></div>
-    <div class="field"><label for="phone">मोबाइल नंबर</label><input id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required></div>
-    <div class="field"><label for="referral">Referral Code <span class="muted">(वैकल्पिक)</span></label><input id="referral" name="referralCode" maxlength="24" placeholder="जिन्होंने आमंत्रित किया उनका कोड"></div>
-    <button class="btn full" id="registerBtn" type="submit">मेरा अकाउंट बनाएँ</button><div class="message" id="registerMsg"></div>
+  <div class="card narrow"><h2>नया सदस्य पंजीकरण <span class="muted">| New Member Registration</span></h2><form id="registerForm">
+    <div class="field"><label for="name">पूरा नाम | Full Name</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="अपना नाम लिखें" required></div>
+    <div class="field"><label for="phone">मोबाइल नंबर | Mobile Number</label><input id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required></div>
+    <div class="field"><label for="referral">रेफरल कोड | Referral Code <span class="muted">(वैकल्पिक)</span></label><input id="referral" name="referralCode" maxlength="24" placeholder="जिन्होंने आमंत्रित किया उनका कोड"></div>
+    <button class="btn full" id="registerBtn" type="submit">मेरा अकाउंट बनाएँ | Create My Account</button><div class="message" id="registerMsg"></div>
   </form><div class="fineprint">मोबाइल नंबर का उपयोग आपके सदस्य खाते की पहचान के लिए किया जाता है। एक मोबाइल नंबर से एक ही सदस्य खाता बनाया जा सकता है।</div></div>
   <div class="notice narrow">ध्यान दें: अपने Referral Code को सुरक्षित रखें। इसे साझा करके नए सदस्यों को आमंत्रित कर सकते हैं। Token reward के नियम Admin द्वारा नियंत्रित होते हैं।</div>
 </section>
@@ -48,16 +48,16 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
     <div class="stat"><small>Referral Code</small><strong id="refCode" style="font-size:18px">—</strong></div>
   </div>
   <div class="two">
-    <div class="card"><div class="row"><h2>सदस्य जानकारी</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
-    <div class="card"><h2>Referral जानकारी</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
+    <div class="card"><div class="row"><h2>सदस्य जानकारी | Member Details</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
+    <div class="card"><h2>रेफरल जानकारी | Referral Details</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
   </div>
-  <div class="card section"><h2>Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
-  <div class="row"><span class="muted tiny">खाता इस ब्राउज़र में खुला रहेगा।</span><button class="btn secondary" id="logoutBtn">Logout</button></div>
+  <div class="card section"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
+  <div class="row"><span class="muted tiny">खाता इस ब्राउज़र में खुला रहेगा।</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
 </section>
 
 <section id="adminView" class="hidden">
   <div class="hero"><div class="eyebrow">DWC ADMIN CONSOLE</div><h1>Admin Dashboard</h1><p>सदस्य, Token और Referral गतिविधि प्रबंधित करें।</p></div>
-  <div id="adminLogin" class="card narrow"><h2>Admin Login</h2><form id="adminLoginForm"><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn full" id="adminLoginBtn">Login</button><div class="message" id="adminLoginMsg"></div></form></div>
+  <div id="adminLogin" class="card narrow"><h2>प्रशासक लॉगिन | Admin Login</h2><form id="adminLoginForm"><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn full" id="adminLoginBtn">Login</button><div class="message" id="adminLoginMsg"></div></form></div>
   <div id="adminPanel" class="hidden">
     <div class="grid">
       <div class="stat"><small>Total Members</small><strong id="statTotal">0</strong></div>
@@ -65,13 +65,13 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
       <div class="stat"><small>Total Tokens</small><strong id="statTokens">0</strong></div>
     </div>
     <div class="admin-layout">
-      <div class="card"><h2>नया सदस्य जोड़ें</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
-      <div class="card"><h2>Token Settings</h2><form id="settingsForm"><div class="field"><label>Welcome Bonus</label><input id="welcomeBonus" type="number" min="0" max="1000000" required></div><div class="field"><label>Referral Reward</label><input id="referralReward" type="number" min="0" max="1000000" required></div><button class="btn">Settings Save करें</button><div class="message" id="settingsMsg"></div></form></div>
-      <div class="card wide"><h2>Token Adjust करें</h2><form id="tokenForm"><div class="two"><div class="field"><label>Member ID</label><input id="tokenUserId" type="number" min="1" placeholder="जैसे 1001" required></div><div class="field"><label>Token Amount (+ / -)</label><input id="tokenAmount" type="number" min="-1000000" max="1000000" required></div></div><div class="field"><label>विवरण</label><input id="tokenNote" maxlength="120" placeholder="Admin adjustment"></div><button class="btn">Token Update करें</button><div class="message" id="tokenMsg"></div></form></div>
-      <div class="card wide"><div class="row"><h2>सदस्य सूची</h2><button class="btn secondary" id="refreshAdmin">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>Referral</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
-      <div class="card wide"><div class="row"><h2>Recent Transactions</h2><button class="btn secondary" id="loadTx">Load</button></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead><tbody id="adminTxBody"></tbody></table></div></div>
+      <div class="card"><h2>नया सदस्य जोड़ें | Add New Member</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
+      <div class="card"><h2>टोकन सेटिंग | Token Settings</h2><form id="settingsForm"><div class="field"><label>Welcome Bonus</label><input id="welcomeBonus" type="number" min="0" max="1000000" required></div><div class="field"><label>Referral Reward</label><input id="referralReward" type="number" min="0" max="1000000" required></div><button class="btn">Settings Save करें</button><div class="message" id="settingsMsg"></div></form></div>
+      <div class="card wide"><h2>टोकन में बदलाव | Adjust Tokens</h2><form id="tokenForm"><div class="two"><div class="field"><label>Member ID</label><input id="tokenUserId" type="number" min="1" placeholder="जैसे 1001" required></div><div class="field"><label>Token Amount (+ / -)</label><input id="tokenAmount" type="number" min="-1000000" max="1000000" required></div></div><div class="field"><label>विवरण</label><input id="tokenNote" maxlength="120" placeholder="Admin adjustment"></div><button class="btn">Token Update करें</button><div class="message" id="tokenMsg"></div></form></div>
+      <div class="card wide"><div class="row"><h2>सदस्य सूची | Member List</h2><button class="btn secondary" id="refreshAdmin">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>Referral</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
+      <div class="card wide"><div class="row"><h2>हाल के लेन-देन | Recent Transactions</h2><button class="btn secondary" id="loadTx">Load</button></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead><tbody id="adminTxBody"></tbody></table></div></div>
     </div>
-    <div class="row" style="margin-top:18px"><span class="muted tiny">Admin session</span><button class="btn secondary" id="adminLogout">Logout</button></div>
+    <div class="row" style="margin-top:18px"><span class="muted tiny">Admin session</span><button class="btn secondary" id="adminLogout">लॉगआउट | Logout</button></div>
   </div>
 </section>
 </main>
