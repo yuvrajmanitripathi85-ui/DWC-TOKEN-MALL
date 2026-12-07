@@ -206,7 +206,7 @@ app.get("/api/me/features",memberOnly,async(req,res,next)=>{
       pool.query("SELECT id,name,referral_code,created_at FROM users WHERE id=$1 AND status='active'",[req.auth.userId]),
       pool.query("SELECT 1 FROM daily_reward_claims WHERE user_id=$1 AND claim_date=CURRENT_DATE",[req.auth.userId]),
       pool.query("SELECT COUNT(*)::int AS total FROM daily_reward_claims WHERE user_id=$1",[req.auth.userId]),
-      pool.query("SELECT u.name,COUNT(r.id)::int AS referrals FROM users u LEFT JOIN users r ON r.referred_by=u.id WHERE u.status='active' GROUP BY u.id,u.name HAVING COUNT(r.id)>0 ORDER BY referrals DESC,u.id ASC LIMIT 10"),
+      pool.query("SELECT u.name,COUNT(r.id)::int AS referrals FROM users u LEFT JOIN users r ON r.referred_by=u.id AND r.status='active' WHERE u.status='active' GROUP BY u.id,u.name HAVING COUNT(r.id)>0 ORDER BY referrals DESC,u.id ASC LIMIT 10"),
       pool.query("SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount ELSE 0 END),0)::bigint AS total FROM transactions WHERE user_id=$1",[req.auth.userId])
     ]);
     if(!user.rowCount)return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
@@ -544,7 +544,7 @@ async function init() {
     "CREATE TABLE IF NOT EXISTS notifications(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title VARCHAR(100) NOT NULL,message VARCHAR(1000) NOT NULL,read_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE INDEX IF NOT EXISTS notifications_user_id_idx ON notifications(user_id,id DESC);" +
     "CREATE TABLE IF NOT EXISTS support_tickets(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,subject VARCHAR(100) NOT NULL,message VARCHAR(2000) NOT NULL,status VARCHAR(20) NOT NULL DEFAULT 'open',created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"
-    + "CREATE TABLE IF NOT EXISTS daily_reward_claims(user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,claim_date DATE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(user_id,claim_date));"
+    + "CREATE TABLE IF NOT EXISTS daily_reward_claims(user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,claim_date DATE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(user_id,claim_date));" +
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
   await cleanupMembersWithExactly100Points();
