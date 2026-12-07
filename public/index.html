@@ -51,6 +51,7 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
     <div class="card"><div class="row"><h2>सदस्य जानकारी | Member Details</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
     <div class="card"><h2>रेफरल जानकारी | Referral Details</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
   </div>
+  <div class="card section"><h2>पॉइंट ट्रांसफर | Transfer Points</h2><p class="muted tiny">किसी सक्रिय सदस्य का Referral Code डालकर उसके खाते में पॉइंट भेजें। यह केवल ऐप के अंदर के पॉइंट हैं—UPI, बैंक या नकद ट्रांसफर नहीं।</p><form id="transferForm"><div class="two"><div class="field"><label for="transferReferral">प्राप्तकर्ता का Referral Code</label><input id="transferReferral" maxlength="24" placeholder="जैसे DWC1A2B3C4D" autocapitalize="characters" required></div><div class="field"><label for="transferAmount">कितने पॉइंट भेजें</label><input id="transferAmount" type="number" min="1" max="1000000" step="1" placeholder="पॉइंट की संख्या" required></div></div><button class="btn" id="transferBtn" type="submit">पॉइंट भेजें</button><div class="message" id="transferMsg"></div></form></div>
   <div class="card section"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
   <div class="row"><span class="muted tiny">खाता इस ब्राउज़र में खुला रहेगा।</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
 </section>
@@ -102,7 +103,8 @@ async function loadMember(){
   $("statusPill").textContent=u.status==="active"?"Active":"Suspended";
   $("refCount").textContent=d.referrals.length;
   $("referralsBody").innerHTML=d.referrals.length?d.referrals.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='2' class='muted'>अभी कोई referral नहीं है।</td></tr>";
-  $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
+  const txLabels={welcome:"स्वागत पॉइंट",referral:"रेफरल इनाम",admin_credit:"एडमिन द्वारा जोड़े गए",admin_debit:"एडमिन द्वारा घटाए गए",transfer_sent:"भेजे गए पॉइंट",transfer_received:"प्राप्त पॉइंट"};
+  $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(txLabels[x.type]||x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
   show("memberView");
 }
 $("registerForm").addEventListener("submit",async e=>{
@@ -113,6 +115,28 @@ $("registerForm").addEventListener("submit",async e=>{
 });
 $("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("refCode").textContent);msg("copyMsg","Referral Code कॉपी हो गया।",true);}catch{msg("copyMsg","कॉपी नहीं हुआ। कोड को चुनकर कॉपी करें।");}});
 $("shareCode").addEventListener("click",async()=>{const u=location.origin+"/?ref="+encodeURIComponent($("refCode").textContent);try{if(navigator.share)await navigator.share({title:"DWC TOKEN MALL",text:"मेरे Referral Code से जुड़ें: "+$("refCode").textContent,url:u});else{await navigator.clipboard.writeText(u);msg("copyMsg","Referral link कॉपी हो गया।",true);}}catch{}});
+
+let pendingTransferRequestId=null;
+$("transferForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const referralCode=$("transferReferral").value.trim().toUpperCase();
+  const amount=Number($("transferAmount").value);
+  if(!/^DWC[A-F0-9]{8}$/.test(referralCode)){msg("transferMsg","सही Referral Code दर्ज करें।");return;}
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){msg("transferMsg","1 से 1000000 तक पॉइंट दर्ज करें।");return;}
+  if(!window.confirm(amount+" पॉइंट "+referralCode+" को भेजने हैं? पूरा होने के बाद यह ट्रांसफर वापस नहीं होगा।")) return;
+  $("transferBtn").disabled=true;msg("transferMsg","ट्रांसफर किया जा रहा है...");
+  if(!pendingTransferRequestId) pendingTransferRequestId=(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});
+  try{
+    const d=await api("/api/transfers",{method:"POST",body:JSON.stringify({referralCode,amount,requestId:pendingTransferRequestId})});
+    pendingTransferRequestId=null;
+    msg("transferMsg",d.message||"ट्रांसफर पूरा हो गया।",true);
+    $("transferForm").reset();
+    await loadMember();
+    msg("transferMsg",d.message||"ट्रांसफर पूरा हो गया।",true);
+  }catch(err){msg("transferMsg",err.message);}
+  finally{$("transferBtn").disabled=false;}
+});
+
 $("logoutBtn").addEventListener("click",async()=>{await api("/api/logout",{method:"POST"});location.href="/";});
 
 async function loadAdmin(){
