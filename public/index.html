@@ -35,9 +35,16 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
     <div class="field"><label for="name">पूरा नाम | Full Name</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="अपना नाम लिखें" required></div>
     <div class="field"><label for="phone">मोबाइल नंबर | Mobile Number</label><input id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required></div>
     <div class="field"><label for="referral">रेफरल कोड | Referral Code <span class="muted">(वैकल्पिक)</span></label><input id="referral" name="referralCode" maxlength="24" placeholder="जिन्होंने आमंत्रित किया उनका कोड"></div>
+    <div class="field"><label for="registerPin">अपना 6 अंकों का निजी PIN बनाएँ</label><input id="registerPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="6 अंक" required></div>
+    <div class="field"><label for="registerPinConfirm">PIN दोबारा लिखें</label><input id="registerPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="वही 6 अंक दोबारा" required></div>
     <button class="btn full" id="registerBtn" type="submit">मेरा अकाउंट बनाएँ | Create My Account</button><div class="message" id="registerMsg"></div>
-  </form><div class="fineprint">मोबाइल नंबर का उपयोग आपके सदस्य खाते की पहचान के लिए किया जाता है। एक मोबाइल नंबर से एक ही सदस्य खाता बनाया जा सकता है।</div></div>
-  <div class="notice narrow">ध्यान दें: अपने Referral Code को सुरक्षित रखें। इसे साझा करके नए सदस्यों को आमंत्रित कर सकते हैं। Token reward के नियम Admin द्वारा नियंत्रित होते हैं।</div>
+  </form><div class="fineprint">आपका PIN गोपनीय रहेगा। अगली बार नाम और मोबाइल नंबर भरने की जरूरत नहीं होगी—Referral Code और PIN से लॉगिन करें।</div></div>
+  <div class="card narrow" style="margin-top:16px"><h2>पहले से सदस्य हैं? | Member Login</h2><form id="loginForm">
+    <div class="field"><label for="loginReferral">अपना Referral Code</label><input id="loginReferral" maxlength="24" autocapitalize="characters" placeholder="अपना DWC Referral Code" required></div>
+    <div class="field"><label for="loginPin">अपना 6 अंकों का PIN</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}" placeholder="6 अंकों का PIN" required></div>
+    <button class="btn full" id="loginBtn" type="submit">लॉगिन करें</button><div class="message" id="loginMsg"></div>
+  </form><div class="fineprint">Referral Code और PIN दोनों गोपनीय रखें। PIN भूलने पर एडमिन से रीसेट करवाएँ।</div></div>
+  <div class="notice narrow">ध्यान दें: Referral Code साझा करने के लिए है, PIN कभी साझा न करें।</div>
 </section>
 
 <section id="memberView" class="hidden">
@@ -51,9 +58,14 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
     <div class="card"><div class="row"><h2>सदस्य जानकारी | Member Details</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
     <div class="card"><h2>रेफरल जानकारी | Referral Details</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
   </div>
+  <div class="card section" id="pinManagement"><h2>खाता सुरक्षा | PIN सुरक्षा</h2><p class="muted tiny" id="pinHelp">अपना 6 अंकों का PIN बनाएँ या बदलें।</p><form id="pinForm">
+    <div class="field" id="currentPinField"><label for="currentPin">मौजूदा PIN</label><input id="currentPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="[0-9]{6}" placeholder="मौजूदा 6 अंकों का PIN"></div>
+    <div class="two"><div class="field"><label for="newPin">नया PIN</label><input id="newPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="नया 6 अंकों का PIN" required></div><div class="field"><label for="confirmNewPin">नया PIN दोबारा</label><input id="confirmNewPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" placeholder="PIN की पुष्टि" required></div></div>
+    <button class="btn" id="pinSaveBtn" type="submit">PIN सेव करें</button><div class="message" id="pinMsg"></div>
+  </form></div>
   <div class="card section"><h2>पॉइंट ट्रांसफर | Transfer Points</h2><p class="muted tiny">किसी सक्रिय सदस्य का Referral Code डालकर उसके खाते में पॉइंट भेजें। यह केवल ऐप के अंदर के पॉइंट हैं—UPI, बैंक या नकद ट्रांसफर नहीं।</p><form id="transferForm"><div class="two"><div class="field"><label for="transferReferral">प्राप्तकर्ता का Referral Code</label><input id="transferReferral" maxlength="24" placeholder="जैसे DWC1A2B3C4D" autocapitalize="characters" required></div><div class="field"><label for="transferAmount">कितने पॉइंट भेजें</label><input id="transferAmount" type="number" min="1" max="1000000" step="1" placeholder="पॉइंट की संख्या" required></div></div><button class="btn" id="transferBtn" type="submit">पॉइंट भेजें</button><div class="message" id="transferMsg"></div></form></div>
   <div class="card section"><h2>टोकन लेन-देन का विवरण | Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
-  <div class="row"><span class="muted tiny">खाता इस ब्राउज़र में खुला रहेगा।</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
+  <div class="row" style="align-items:flex-start"><span class="muted tiny" id="deviceInfo">यह डिवाइस: —</span><button class="btn secondary" id="logoutBtn">लॉगआउट | Logout</button></div>
 </section>
 
 <section id="adminView" class="hidden">
@@ -66,7 +78,8 @@ footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
       <div class="stat"><small>Total Tokens</small><strong id="statTokens">0</strong></div>
     </div>
     <div class="admin-layout">
-      <div class="card"><h2>नया सदस्य जोड़ें | Add New Member</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
+      <div class="card"><h2>नया सदस्य जोड़ें | Add New Member</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><div class="field"><label>सदस्य का 6 अंकों का PIN</label><input id="newMemberPin" required maxlength="6" inputmode="numeric" pattern="[0-9]{6}"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
+      <div class="card"><h2>सदस्य PIN रीसेट | Reset Member PIN</h2><form id="pinResetForm"><div class="field"><label>Member ID (DWC के बाद के अंक)</label><input id="pinResetMemberId" type="number" min="1" required placeholder="जैसे 1001"></div><div class="field"><label>नया 6 अंकों का PIN</label><input id="pinResetValue" type="password" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required></div><button class="btn">PIN रीसेट करें</button><div class="message" id="pinResetMsg"></div></form><p class="muted tiny">PIN रीसेट होने पर उस सदस्य के पुराने लॉगिन सत्र बंद हो जाएँगे। नया PIN सदस्य को सुरक्षित तरीके से दें।</p></div>
       <div class="card"><h2>टोकन सेटिंग | Token Settings</h2><form id="settingsForm"><div class="field"><label>Welcome Bonus</label><input id="welcomeBonus" type="number" min="0" max="1000000" required></div><div class="field"><label>Referral Reward</label><input id="referralReward" type="number" min="0" max="1000000" required></div><button class="btn">Settings Save करें</button><div class="message" id="settingsMsg"></div></form></div>
       <div class="card wide"><h2>टोकन में बदलाव | Adjust Tokens</h2><form id="tokenForm"><div class="two"><div class="field"><label>Member ID</label><input id="tokenUserId" type="number" min="1" placeholder="जैसे 1001" required></div><div class="field"><label>Token Amount (+ / -)</label><input id="tokenAmount" type="number" min="-1000000" max="1000000" required></div></div><div class="field"><label>विवरण</label><input id="tokenNote" maxlength="120" placeholder="Admin adjustment"></div><button class="btn">Token Update करें</button><div class="message" id="tokenMsg"></div></form></div>
       <div class="card wide"><div class="row"><h2>सदस्य सूची | Member List</h2><button class="btn secondary" id="refreshAdmin">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>Referral</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
@@ -101,15 +114,32 @@ async function loadMember(){
   $("memberId").textContent=u.memberId;$("refCode").textContent=u.referralCode;
   $("profileName").textContent=u.name;$("profilePhone").textContent=u.phone;$("createdAt").textContent=date(u.createdAt);
   $("statusPill").textContent=u.status==="active"?"Active":"Suspended";
+  $("deviceInfo").textContent="यह डिवाइस: "+(d.deviceLabel||"यह ब्राउज़र")+" · Referral Code: "+u.referralCode;
+  $("currentPinField").classList.toggle("hidden",!d.pinSet);
+  $("pinHelp").textContent=d.pinSet?"PIN बदलने के लिए मौजूदा PIN और नया PIN भरें।":"इस पुराने खाते के लिए अब 6 अंकों का PIN बनाएँ।";
   $("refCount").textContent=d.referrals.length;
   $("referralsBody").innerHTML=d.referrals.length?d.referrals.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='2' class='muted'>अभी कोई referral नहीं है।</td></tr>";
   const txLabels={welcome:"स्वागत पॉइंट",referral:"रेफरल इनाम",admin_credit:"एडमिन द्वारा जोड़े गए",admin_debit:"एडमिन द्वारा घटाए गए",transfer_sent:"भेजे गए पॉइंट",transfer_received:"प्राप्त पॉइंट"};
   $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(txLabels[x.type]||x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
   show("memberView");
 }
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","लॉगिन हो रहा है...");
+  try{await api("/api/login",{method:"POST",body:JSON.stringify({referralCode:$("loginReferral").value.trim().toUpperCase(),pin:$("loginPin").value})});await loadMember();}
+  catch(err){msg("loginMsg",err.message);}
+  finally{$("loginBtn").disabled=false;}
+});
+$("pinForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("pinSaveBtn").disabled=true;msg("pinMsg","PIN सेव किया जा रहा है...");
+  try{
+    const d=await api("/api/me/pin",{method:"POST",body:JSON.stringify({currentPin:$("currentPin").value,newPin:$("newPin").value,confirmPin:$("confirmNewPin").value})});
+    $("pinForm").reset();await loadMember();msg("pinMsg",d.message||"PIN सेव हो गया।",true);
+  }catch(err){msg("pinMsg",err.message);}
+  finally{$("pinSaveBtn").disabled=false;}
+});
 $("registerForm").addEventListener("submit",async e=>{
   e.preventDefault();$("registerBtn").disabled=true;msg("registerMsg","खाता बनाया जा रहा है...");
-  try{await api("/api/register",{method:"POST",body:JSON.stringify({name:$("name").value,phone:$("phone").value,referralCode:$("referral").value})});await loadMember();}
+  try{await api("/api/register",{method:"POST",body:JSON.stringify({name:$("name").value,phone:$("phone").value,referralCode:$("referral").value,pin:$("registerPin").value,pinConfirm:$("registerPinConfirm").value})});await loadMember();}
   catch(err){msg("registerMsg",err.message);}
   finally{$("registerBtn").disabled=false;}
 });
@@ -147,7 +177,14 @@ async function loadAdmin(){
   $("membersBody").querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",async()=>{try{await api("/api/admin/members/"+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status})});await loadAdmin();}catch(e){alert(e.message);}}));
 }
 $("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();$("adminLoginBtn").disabled=true;msg("adminLoginMsg","Login हो रहा है...");try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("adminPassword").value})});await loadAdmin();}catch(err){msg("adminLoginMsg",err.message);}finally{$("adminLoginBtn").disabled=false;}});
-$("addMemberForm").addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/admin/members",{method:"POST",body:JSON.stringify({name:$("newName").value,phone:$("newPhone").value})});msg("addMsg","सदस्य बन गया: "+d.member.memberId+" · Code: "+d.member.referralCode,true);$("addMemberForm").reset();await loadAdmin();}catch(err){msg("addMsg",err.message);}});
+$("addMemberForm").addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/admin/members",{method:"POST",body:JSON.stringify({name:$("newName").value,phone:$("newPhone").value,pin:$("newMemberPin").value})});msg("addMsg","सदस्य बन गया: "+d.member.memberId+" · Code: "+d.member.referralCode,true);$("addMemberForm").reset();await loadAdmin();}catch(err){msg("addMsg",err.message);}});
+$("pinResetForm").addEventListener("submit",async e=>{
+  e.preventDefault();msg("pinResetMsg","PIN रीसेट हो रहा है...");
+  try{
+    const d=await api("/api/admin/members/"+$("pinResetMemberId").value+"/pin",{method:"POST",body:JSON.stringify({pin:$("pinResetValue").value})});
+    $("pinResetForm").reset();msg("pinResetMsg",d.message,true);
+  }catch(err){msg("pinResetMsg",err.message);}
+});
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({welcome_bonus:$("welcomeBonus").value,referral_reward:$("referralReward").value})});msg("settingsMsg","Settings save हो गईं।",true);}catch(err){msg("settingsMsg",err.message);}});
 $("tokenForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/tokens",{method:"POST",body:JSON.stringify({userId:$("tokenUserId").value,amount:$("tokenAmount").value,note:$("tokenNote").value})});msg("tokenMsg","Token balance update हो गया।",true);$("tokenForm").reset();await loadAdmin();}catch(err){msg("tokenMsg",err.message);}});
 $("refreshAdmin").addEventListener("click",()=>loadAdmin().catch(e=>alert(e.message)));
