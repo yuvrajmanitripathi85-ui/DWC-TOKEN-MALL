@@ -32,8 +32,32 @@ function readCookie(req, name) {
 }
 function setCookie(res, token) { res.setHeader("Set-Cookie", cookieName + "=" + encodeURIComponent(token) + "; " + cookieAttrs); }
 function clearCookie(res) { res.setHeader("Set-Cookie", cookieName + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"); }
-function cleanText(v, n) { return String(v || "").trim().replace(/\s+/g, " ").slice(0, n); }
-function phoneDigits(v) { return String(v || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""); }
+function cleanText(v, n) { return String(v || "").trim().replace(/\\s+/g, " ").slice(0, n); }
+function phoneDigits(v) { return String(v || "").replace(/\\D/g, "").replace(/^91(?=\\d{10}$)/, ""); }
+function identifyDevice(ua) {
+  const value=String(ua||"");
+  const os=/Android/i.test(value)?"Android":/iPhone|iPod/i.test(value)?"iPhone":/iPad/i.test(value)?"iPad":/Macintosh|Mac OS X/i.test(value)?"Mac":/Windows/i.test(value)?"Windows":/Linux/i.test(value)?"Linux":"अनजान डिवाइस";
+  const browser=/Edg\\//i.test(value)?"Edge":/Firefox\\//i.test(value)?"Firefox":/Chrome\\//i.test(value)&&!/Edg\\//i.test(value)?"Chrome":/Safari\\//i.test(value)&&!/Chrome\\//i.test(value)?"Safari":"Browser";
+  return os+" · "+browser;
+}
+function validPin(pin) { return /^\\d{6}$/.test(String(pin||"")); }
+function derivePin(pin,salt) {
+  return new Promise((resolve,reject)=>crypto.scrypt(String(pin),Buffer.from(salt,"hex"),64,{N:16384,r:8,p:1,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
+}
+async function hashPin(pin) {
+  const salt=crypto.randomBytes(16).toString("hex");
+  const key=await derivePin(pin,salt);
+  return "scrypt$16384$8$1$"+salt+"$"+key.toString("hex");
+}
+async function verifyPin(pin,encoded) {
+  try {
+    const parts=String(encoded||"").split("$");
+    if(parts.length!==6||parts[0]!=="scrypt"||parts[1]!=="16384"||parts[2]!=="8"||parts[3]!=="1"||!/^[0-9a-f]{32}$/i.test(parts[4])||!/^[0-9a-f]{128}$/i.test(parts[5])) return false;
+    const actual=await derivePin(pin,parts[4]);
+    const expected=Buffer.from(parts[5],"hex");
+    return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);
+  } catch { return false; }
+}
 function publicUser(u) {
   return { memberId: "DWC" + String(u.id).padStart(6, "0"), name: u.name, phone: u.phone,
     referralCode: u.referral_code, status: u.status, balance: Number(u.balance || 0), createdAt: u.created_at };
@@ -53,19 +77,20 @@ async function setting(key, fallback) {
 async function tx(client, userId, type, amount, note) {
   await client.query("INSERT INTO transactions(user_id,type,amount,note) VALUES($1,$2,$3,$4)", [userId,type,amount,note]);
 }
-async function createSession(res, userId, role) {
+async function createSession(res, userId, role, req) {
   const token = crypto.randomBytes(32).toString("hex");
-  await pool.query("INSERT INTO sessions(token,user_id,role,expires_at) VALUES($1,$2,$3,NOW()+INTERVAL '7 days')", [token,userId,role]);
+  const device=identifyDevice(req && req.headers ? req.headers["user-agent"] : "");
+  await pool.query("INSERT INTO sessions(token,user_id,role,device_label,expires_at) VALUES($1,$2,$3,$4,NOW()+INTERVAL '7 days')", [token,userId,role,device]);
   setCookie(res, token);
 }
 app.use(async (req,res,next)=>{
   try {
     const token = readCookie(req,cookieName);
     if (token) {
-      const r = await pool.query("SELECT s.user_id,s.role,u.status FROM sessions s LEFT JOIN users u ON u.id=s.user_id WHERE s.token=$1 AND s.expires_at>NOW()", [token]);
+      const r = await pool.query("SELECT s.user_id,s.role,s.device_label,u.status FROM sessions s LEFT JOIN users u ON u.id=s.user_id WHERE s.token=$1 AND s.expires_at>NOW()", [token]);
       if (r.rowCount) {
         const s = r.rows[0];
-        if (s.role === "admin" || s.status === "active") req.auth = { userId:s.user_id, role:s.role };
+        if (s.role === "admin" || s.status === "active") req.auth = { userId:s.user_id, role:s.role, deviceLabel:s.device_label || identifyDevice(req.headers["user-agent"]) };
       }
     }
     next();
@@ -94,8 +119,11 @@ app.get("/health",async(req,res)=>{
 app.post("/api/register",rateLimit,async(req,res,next)=>{
   const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone);
   const referral=cleanText(req.body.referralCode,24).toUpperCase();
+  const pin=String(req.body.pin||""), pinConfirm=String(req.body.pinConfirm||"");
   if(name.length<2) return res.status(400).json({error:"कृपया अपना सही नाम लिखें।"});
   if(!/^\d{10}$/.test(phone)) return res.status(400).json({error:"10 अंकों का मोबाइल नंबर लिखें।"});
+  if(!validPin(pin)||pin!==pinConfirm) return res.status(400).json({error:"दोनों जगह एक जैसा 6 अंकों का PIN दर्ज करें।"});
+  const pinHash=await hashPin(pin);
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
@@ -109,7 +137,7 @@ app.post("/api/register",rateLimit,async(req,res,next)=>{
       inviter=inv.rows[0].id;
     }
     const code=await makeReferralCode(client);
-    const made=await client.query("INSERT INTO users(name,phone,referral_code,referred_by) VALUES($1,$2,$3,$4) RETURNING *",[name,phone,code,inviter]);
+    const made=await client.query("INSERT INTO users(name,phone,referral_code,referred_by,pin_hash) VALUES($1,$2,$3,$4,$5) RETURNING *",[name,phone,code,inviter,pinHash]);
     const user=made.rows[0], welcome=await setting("welcome_bonus",10);
     if(welcome>0) {
       await client.query("UPDATE users SET balance=balance+$1 WHERE id=$2",[welcome,user.id]);
@@ -123,7 +151,7 @@ app.post("/api/register",rateLimit,async(req,res,next)=>{
       }
     }
     await client.query("COMMIT");
-    await createSession(res,user.id,"member");
+    await createSession(res,user.id,"member",req);
     const fresh=await pool.query("SELECT * FROM users WHERE id=$1",[user.id]);
     res.status(201).json({ok:true,user:publicUser(fresh.rows[0])});
   } catch(e) {
@@ -138,7 +166,7 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     if(!u.rowCount) return res.status(401).json({error:"खाता नहीं मिला।"});
     const refs=await pool.query("SELECT name,created_at FROM users WHERE referred_by=$1 ORDER BY id DESC LIMIT 20",[req.auth.userId]);
     const transactions=await pool.query("SELECT type,amount,note,created_at FROM transactions WHERE user_id=$1 ORDER BY id DESC LIMIT 30",[req.auth.userId]);
-    res.json({user:publicUser(u.rows[0]),referrals:refs.rows,transactions:transactions.rows});
+    res.json({user:publicUser(u.rows[0]),pinSet:Boolean(u.rows[0].pin_hash),deviceLabel:req.auth.deviceLabel||identifyDevice(req.headers["user-agent"]),referrals:refs.rows,transactions:transactions.rows});
   } catch(e) { next(e); }
 });
 app.post("/api/transfers",memberOnly,async(req,res,next)=>{
@@ -193,6 +221,35 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
     next(e);
   } finally { client.release(); }
 });
+app.post("/api/login",rateLimit,async(req,res,next)=>{
+  const referralCode=cleanText(req.body.referralCode,24).toUpperCase();
+  const pin=String(req.body.pin||"");
+  if(!/^DWC[A-F0-9]{8}$/.test(referralCode)||!validPin(pin)) return res.status(400).json({error:"Referral Code और 6 अंकों का PIN सही भरें।"});
+  try {
+    const r=await pool.query("SELECT id,status,pin_hash FROM users WHERE referral_code=$1",[referralCode]);
+    if(!r.rowCount||r.rows[0].status!=="active") return res.status(401).json({error:"Referral Code या PIN सही नहीं है।"});
+    if(!r.rows[0].pin_hash) return res.status(409).json({error:"यह पुराना खाता है। जिस डिवाइस में इसका खाता अभी खुला है, वहाँ PIN बनाएँ। अगर कहीं भी खाता खुला नहीं है, तो एडमिन से PIN रीसेट करवाएँ।"});
+    if(!(await verifyPin(pin,r.rows[0].pin_hash))) return res.status(401).json({error:"Referral Code या PIN सही नहीं है।"});
+    await createSession(res,r.rows[0].id,"member",req);
+    res.json({ok:true});
+  } catch(e) { next(e); }
+});
+app.post("/api/me/pin",memberOnly,async(req,res,next)=>{
+  const currentPin=String(req.body.currentPin||"");
+  const newPin=String(req.body.newPin||"");
+  const confirmPin=String(req.body.confirmPin||"");
+  if(!validPin(newPin)||newPin!==confirmPin) return res.status(400).json({error:"नया PIN और पुष्टि वाला PIN एक जैसे 6 अंक के होने चाहिए।"});
+  try {
+    const r=await pool.query("SELECT pin_hash FROM users WHERE id=$1",[req.auth.userId]);
+    if(!r.rowCount) return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
+    if(r.rows[0].pin_hash) {
+      if(!validPin(currentPin)||!(await verifyPin(currentPin,r.rows[0].pin_hash))) return res.status(401).json({error:"मौजूदा PIN सही नहीं है।"});
+    }
+    const pinHash=await hashPin(newPin);
+    await pool.query("UPDATE users SET pin_hash=$1 WHERE id=$2",[pinHash,req.auth.userId]);
+    res.json({ok:true,message:"आपका PIN सुरक्षित रूप से सेव हो गया।"});
+  } catch(e) { next(e); }
+});
 app.post("/api/logout",async(req,res,next)=>{
   try { const t=readCookie(req,cookieName); if(t) await pool.query("DELETE FROM sessions WHERE token=$1",[t]); clearCookie(res); res.json({ok:true}); }
   catch(e) { next(e); }
@@ -200,7 +257,7 @@ app.post("/api/logout",async(req,res,next)=>{
 app.post("/api/admin/login",rateLimit,async(req,res)=>{
   const a=Buffer.from(String(req.body.password||"")), b=Buffer.from(ADMIN_PASSWORD);
   if(a.length!==b.length || !crypto.timingSafeEqual(a,b)) return res.status(401).json({error:"Admin password सही नहीं है।"});
-  await createSession(res,null,"admin"); res.json({ok:true});
+  await createSession(res,null,"admin",req); res.json({ok:true});
 });
 app.get("/api/admin/summary",adminOnly,async(req,res,next)=>{
   try {
@@ -223,19 +280,32 @@ app.post("/api/admin/settings",adminOnly,async(req,res,next)=>{
   } catch(e) { next(e); }
 });
 app.post("/api/admin/members",adminOnly,async(req,res,next)=>{
-  const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone);
-  if(name.length<2||!/^\d{10}$/.test(phone)) return res.status(400).json({error:"सही नाम और 10 अंकों का मोबाइल नंबर दें।"});
+  const name=cleanText(req.body.name,60), phone=phoneDigits(req.body.phone), pin=String(req.body.pin||"");
+  if(name.length<2||!/^\d{10}$/.test(phone)||!validPin(pin)) return res.status(400).json({error:"सही नाम, 10 अंकों का मोबाइल नंबर और 6 अंकों का PIN दें।"});
+  const pinHash=await hashPin(pin);
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
     const code=await makeReferralCode(client);
-    const r=await client.query("INSERT INTO users(name,phone,referral_code) VALUES($1,$2,$3) RETURNING *",[name,phone,code]);
+    const r=await client.query("INSERT INTO users(name,phone,referral_code,pin_hash) VALUES($1,$2,$3,$4) RETURNING *",[name,phone,code,pinHash]);
     await client.query("COMMIT"); res.status(201).json({ok:true,member:publicUser(r.rows[0])});
   } catch(e) {
     await client.query("ROLLBACK").catch(()=>{});
     if(e.code==="23505") return res.status(409).json({error:"यह मोबाइल नंबर पहले से मौजूद है।"});
     next(e);
   } finally { client.release(); }
+});
+app.post("/api/admin/members/:id/pin",adminOnly,async(req,res,next)=>{
+  const pin=String(req.body.pin||"");
+  const userId=Number(req.params.id);
+  if(!Number.isSafeInteger(userId)||userId<=0||!validPin(pin)) return res.status(400).json({error:"Member ID और 6 अंकों का PIN सही दें।"});
+  try {
+    const pinHash=await hashPin(pin);
+    const r=await pool.query("UPDATE users SET pin_hash=$1 WHERE id=$2 RETURNING id",[pinHash,userId]);
+    if(!r.rowCount) return res.status(404).json({error:"सदस्य नहीं मिला।"});
+    await pool.query("DELETE FROM sessions WHERE user_id=$1 AND role='member'",[userId]);
+    res.json({ok:true,message:"PIN रीसेट हो गया। पुराने लॉगिन सत्र बंद कर दिए गए हैं।"});
+  } catch(e) { next(e); }
 });
 app.patch("/api/admin/members/:id",adminOnly,async(req,res,next)=>{
   const status=req.body.status;
@@ -276,10 +346,12 @@ app.use((err,req,res,next)=>{
 });
 async function init() {
   const schema =
-    "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
+    "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,pin_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_hash TEXT;" +
     "CREATE TABLE IF NOT EXISTS transactions(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id),type VARCHAR(32) NOT NULL,amount BIGINT NOT NULL,note VARCHAR(160),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS transfer_requests(request_id UUID PRIMARY KEY,sender_id BIGINT NOT NULL REFERENCES users(id),recipient_id BIGINT NOT NULL REFERENCES users(id),amount BIGINT NOT NULL CHECK(amount>0),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
-    "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,expires_at TIMESTAMPTZ NOT NULL);" +
+    "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,device_label VARCHAR(100),expires_at TIMESTAMPTZ NOT NULL);" +
+    "ALTER TABLE sessions ADD COLUMN IF NOT EXISTS device_label VARCHAR(100);" +
     "CREATE TABLE IF NOT EXISTS settings(key VARCHAR(40) PRIMARY KEY,value VARCHAR(40) NOT NULL);" +
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
