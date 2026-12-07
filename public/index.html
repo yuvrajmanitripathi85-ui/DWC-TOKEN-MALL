@@ -88,12 +88,77 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
   body{background-attachment:scroll;background-position:center top;background-size:auto 100vh}
 }
 
+
+/* DWC TOKEN MALL — public welcome page */
+.intro-view{width:min(1160px,92vw);margin:0 auto 72px}
+.intro-hero{position:relative;isolation:isolate;overflow:hidden;min-height:540px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:28px;padding:clamp(30px,6vw,76px);border:1px solid #53647b;border-radius:30px;background:radial-gradient(ellipse at 78% 25%,#b58b4a44,transparent 35%),linear-gradient(125deg,#101b30f5,#122d43ed 60%,#20223bf2);box-shadow:0 28px 85px #0007;margin-top:30px}
+.intro-hero:before,.intro-hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}
+.intro-hero:before{width:380px;height:380px;right:-70px;top:-130px;border:1px solid #f1ce8c55;box-shadow:0 0 0 28px #f1ce8c0c,0 0 0 58px #f1ce8c08}
+.intro-hero:after{width:260px;height:260px;right:10%;bottom:-190px;background:#4aa6b533;filter:blur(45px)}
+.intro-copy{position:relative;z-index:1}.intro-kicker{display:inline-flex;align-items:center;gap:9px;color:#f4d18c;font-size:11px;letter-spacing:.22em;font-weight:900}.intro-kicker:before{content:"";width:25px;height:1px;background:#e7b85b}
+.intro-copy h1{font-size:clamp(38px,6vw,68px);line-height:1.03;letter-spacing:-.04em;margin:20px 0;background:linear-gradient(110deg,#fff 15%,#f5dba8 60%,#b6d7e6);background-clip:text;color:transparent}
+.intro-copy p{max-width:570px;color:#c0ccdc;font-size:clamp(15px,1.6vw,18px);line-height:1.8}
+.intro-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.intro-actions .btn{padding:14px 22px;border-radius:999px}.intro-actions .btn.secondary{background:#ffffff0c;border-color:#8293a8;color:#f2f6fb}
+.intro-art{min-height:310px;display:grid;place-items:center;position:relative}
+.intro-orbit{width:min(330px,75vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;border:1px solid #e7c27b77;box-shadow:0 0 0 18px #e7b85b0b,0 0 0 42px #e7b85b08,inset 0 0 65px #e7b85b14;animation:orbitFloat 7s ease-in-out infinite}
+.intro-orbit:before,.intro-orbit:after{content:"";position:absolute;border-radius:50%;border:1px solid #83c3d344;inset:14%;transform:rotateX(67deg) rotate(-28deg)}
+.intro-orbit:after{inset:5%;transform:rotateY(68deg) rotate(22deg);border-color:#e7b85b55}
+.intro-emblem{width:48%;aspect-ratio:1;border-radius:28%;display:grid;place-items:center;background:linear-gradient(145deg,#f3d99d,#9b7137 52%,#203d53);color:#172033;font-weight:1000;font-size:clamp(36px,5vw,58px);letter-spacing:-.1em;box-shadow:0 20px 55px #0008,inset 0 2px 3px #fff9;transform:rotate(-8deg)}
+.intro-float{position:absolute;padding:10px 14px;border:1px solid #9bb4c255;border-radius:14px;background:#101f32dd;color:#e7d2a4;font-size:11px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(12px);box-shadow:0 12px 30px #0005}
+.intro-float.one{top:14%;left:-2%}.intro-float.two{right:-5%;bottom:18%}
+@keyframes orbitFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(3deg)}}
+.intro-section{padding:76px 0 12px}.intro-section-head{text-align:center;max-width:720px;margin:0 auto 30px}.intro-section-head .eyebrow{display:block}.intro-section-head h2{font-size:clamp(27px,4vw,40px);margin:10px 0;background:linear-gradient(110deg,#fff,#f2d49a);background-clip:text;color:transparent}.intro-section-head p{color:#aebdd0;margin:0}
+.intro-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.intro-card{padding:24px;border:1px solid #3b5068;border-radius:20px;background:linear-gradient(145deg,#182a40df,#101c2ddd);box-shadow:0 16px 42px #0003}.intro-card-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#d5ae641c;border:1px solid #d5ae6455;color:#f3d391;font-size:20px}.intro-card h3{margin:17px 0 8px;font-size:17px}.intro-card p{margin:0;color:#aebdd0;font-size:13px;line-height:1.7}
+.intro-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:steps}.intro-step{padding:20px;border-top:1px solid #b58b4a88;background:linear-gradient(180deg,#172a40a8,transparent);counter-increment:steps}.intro-step:before{content:"0" counter(steps);color:#e7bd73;font-weight:900;letter-spacing:.12em}.intro-step h3{margin:9px 0 5px;font-size:16px}.intro-step p{margin:0;color:#aebdd0;font-size:12px;line-height:1.6}
+.intro-bottom{margin:68px 0 0;padding:34px;border:1px solid #9d7a48;border-radius:24px;text-align:center;background:radial-gradient(circle at 50% 0,#a57b4033,transparent 55%),linear-gradient(120deg,#18283c,#172338)}
+.intro-bottom h2{font-size:clamp(25px,4vw,36px);margin:0 0 8px}.intro-bottom p{color:#b8c5d5;margin:0 auto 20px;max-width:600px}
+.intro-footer{padding:28px 16px 10px;text-align:center;color:#7f91a8;font-size:11px}
+@media(max-width:780px){.intro-hero{grid-template-columns:1fr;min-height:0;padding:34px 25px}.intro-art{min-height:260px}.intro-orbit{width:245px}.intro-cards,.intro-steps{grid-template-columns:1fr}.intro-section{padding-top:58px}}
+@media(prefers-reduced-motion:reduce){.intro-orbit{animation:none}}
+
 </style>
 </head>
 <body>
 <header><div class="brand"><div class="mark">DW</div><div>DWC TOKEN MALL<small>MEMBER & REWARDS PORTAL</small></div></div><a class="header-link" id="adminLink" href="/admin">ADMIN</a></header>
 <main>
-<section id="homeView">
+
+<section id="introView" class="intro-view">
+  <div class="intro-hero">
+    <div class="intro-copy">
+      <span class="intro-kicker">WELCOME TO DWC TOKEN MALL</span>
+      <h1>A smarter way to manage your member journey.</h1>
+      <p>DWC TOKEN MALL is a community-focused member portal. Create your member account, keep your details in one place and explore the tools available inside the platform.</p>
+      <div class="intro-actions">
+        <button class="btn" id="enterPortalBtn" type="button">ENTER TOKEN MALL <span aria-hidden="true">→</span></button>
+        <button class="btn secondary" id="registerFromIntroBtn" type="button">Create an account</button>
+      </div>
+      <p class="tiny" style="margin-top:17px">Member access · Referral tools · Account activity</p>
+    </div>
+    <div class="intro-art" aria-hidden="true">
+      <div class="intro-orbit"><div class="intro-emblem">DW</div><span class="intro-float one">MEMBER COMMUNITY</span><span class="intro-float two">TOKEN MALL PORTAL</span></div>
+    </div>
+  </div>
+  <section class="intro-section" id="aboutMall">
+    <div class="intro-section-head"><span class="eyebrow">ABOUT THE PLATFORM</span><h2>One place for your DWC member account</h2><p>A simple starting point to understand the portal before you enter.</p></div>
+    <div class="intro-cards">
+      <article class="intro-card"><div class="intro-card-icon">✦</div><h3>Member-first experience</h3><p>Access your member profile and account information through a clear, easy-to-use interface.</p></article>
+      <article class="intro-card"><div class="intro-card-icon">⌘</div><h3>Referral tools</h3><p>View your referral code and share your invitation link with people you know.</p></article>
+      <article class="intro-card"><div class="intro-card-icon">◷</div><h3>Activity overview</h3><p>Review available points and account activity from your member dashboard.</p></article>
+    </div>
+  </section>
+  <section class="intro-section" id="howItWorks">
+    <div class="intro-section-head"><span class="eyebrow">HOW IT WORKS</span><h2>Start in three simple steps</h2><p>Use the portal at your own pace. Keep your sign-in details private.</p></div>
+    <div class="intro-steps">
+      <article class="intro-step"><h3>Create your account</h3><p>Register with your name, mobile number and a password. A Member ID is created for your account.</p></article>
+      <article class="intro-step"><h3>Enter your dashboard</h3><p>Sign in with your Member ID and password to view your member details.</p></article>
+      <article class="intro-step"><h3>Explore available tools</h3><p>Check referral details, points and account history shown in your dashboard.</p></article>
+    </div>
+  </section>
+  <section class="intro-bottom"><h2>Ready to enter DWC TOKEN MALL?</h2><p>Open the member portal to register a new account or sign in to an existing one.</p><button class="btn" id="enterPortalBottomBtn" type="button">ENTER TOKEN MALL →</button></section>
+  <div class="intro-footer">DWC TOKEN MALL · Member Portal · Points shown in the portal are platform points, not a promise of cash value or returns.</div>
+</section>
+
+<section id="homeView" class="hidden">
   <div class="hero"><div class="eyebrow">WELCOME TO DWC TOKEN MALL</div><h1>आपका अपना डिजिटल मेंबर अकाउंट</h1><p>पहली बार नाम और मोबाइल नंबर के साथ अपना पासवर्ड बनाएँ। आपका Member ID अपने आप बनेगा।</p></div>
   <div class="card narrow"><h2>नया सदस्य पंजीकरण <span class="muted">| New Member Registration</span></h2><form id="registerForm">
     <div class="field"><label for="name">पूरा नाम | Full Name</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="अपना नाम लिखें" required></div>
@@ -180,8 +245,14 @@ async function api(url,opts={}) {
   return d;
 }
 function msg(id,text,ok=false){$(id).textContent=text||"";$(id).style.color=ok?"var(--green)":"var(--red)";}
-function show(id){["homeView","memberView","adminView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+function show(id){["introView","homeView","memberView","adminView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
 function showAdminPanel(yes){$("adminLogin").classList.toggle("hidden",yes);$("adminPanel").classList.toggle("hidden",!yes);}
+
+function enterMemberPortal(){show("homeView");window.scrollTo({top:0,behavior:"smooth"});}
+$("enterPortalBtn").addEventListener("click",enterMemberPortal);
+$("enterPortalBottomBtn").addEventListener("click",enterMemberPortal);
+$("registerFromIntroBtn").addEventListener("click",()=>{enterMemberPortal();setTimeout(()=>$("name").focus(),150);});
+
 const refFromUrl=new URLSearchParams(location.search).get("ref");if(refFromUrl)$("referral").value=refFromUrl.toUpperCase();
 
 async function loadMember(){
@@ -276,7 +347,7 @@ $("adminLogout").addEventListener("click",async()=>{await api("/api/logout",{met
     show("adminView");
     try{await loadAdmin();}catch(e){if(e.message==="Admin login आवश्यक है।")showAdminPanel(false);else showAdminPanel(false);}
   }else{
-    try{await loadMember();}catch{show("homeView");}
+    try{await loadMember();}catch{show(refFromUrl?"homeView":"introView");}
   }
 })();
 </script>
