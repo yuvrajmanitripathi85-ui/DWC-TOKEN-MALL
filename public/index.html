@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DWC TOKEN MALL</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#18263b;--gold:#e7b85b;--gold2:#ffdb8a;--text:#f4f6fb;--muted:#aab6c8;--line:#26364c;--green:#65d6a5;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#253653 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px max(5vw,20px);border-bottom:1px solid var(--line);background:#0c1524d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.08em}.mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #997637;border-radius:13px;color:var(--gold2);font-size:17px;background:linear-gradient(145deg,#25364b,#121a27);box-shadow:0 8px 30px #0005}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;font-weight:600}
+.header-link{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:100px;padding:8px 14px;font-size:12px}
+main{width:min(1080px,92vw);margin:42px auto 70px}.hero{text-align:center;margin:36px auto 30px;max-width:700px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.25em;font-weight:800}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:12px 0;background:linear-gradient(110deg,#fff,#f4d18c 70%);background-clip:text;color:transparent}.hero p{color:var(--muted);margin:10px auto;max-width:530px}
+.card{background:linear-gradient(145deg,#17263a,#101b2b);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 18px 55px #0003}.narrow{max-width:520px;margin:0 auto}.card h2,.section-title{margin:0 0 16px;font-size:19px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#c2cde0;font-weight:700}.field input{width:100%;border:1px solid #354860;border-radius:11px;background:#0d1828;color:white;padding:13px 14px;font:inherit;outline:none}.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e7b85b20}
+.btn{cursor:pointer;border:0;border-radius:11px;padding:12px 18px;font:700 14px inherit;color:#20180a;background:linear-gradient(110deg,var(--gold),var(--gold2));box-shadow:0 8px 24px #e7b85b22}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#24364c;color:#eef4ff;border:1px solid #3a506b;box-shadow:none}.btn.danger{background:#522e39;color:#ffe0e0;border:1px solid #77424b;box-shadow:none}.btn.full{width:100%;margin-top:7px}.muted{color:var(--muted)}.tiny{font-size:12px}.message{min-height:23px;margin-top:10px;color:var(--red);font-size:13px}.fineprint{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;color:#8796ab;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.stat{background:#111e30;border:1px solid var(--line);border-radius:17px;padding:17px}.stat small{color:var(--muted);display:block}.stat strong{font-size:27px;display:block;margin-top:5px;color:var(--gold2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.info-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.info-line:last-child{border:0}.value{font-weight:750;overflow-wrap:anywhere;text-align:right}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 10px;vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}td{color:#e2e9f3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{display:inline-block;padding:3px 9px;border-radius:30px;background:#183c35;color:#8be2bd;font-size:11px}.pill.off{background:#482b34;color:#ffaaaa}
+.section{margin:16px 0}.section h3{font-size:15px;margin:0 0 12px}.actions{display:flex;flex-wrap:wrap;gap:8px}.admin-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.admin-layout .wide{grid-column:1/-1}
+.notice{border:1px solid #685b37;background:#2b281d;color:#e8d5a1;padding:12px 14px;border-radius:12px;font-size:12px;margin-top:16px}
+footer{text-align:center;color:#64758b;padding:18px;font-size:11px}
+.hidden{display:none!important}
+@media(max-width:700px){header{padding:13px 18px}main{margin-top:25px}.card{padding:19px}.grid{grid-template-columns:1fr 1fr}.two,.admin-layout{grid-template-columns:1fr}.admin-layout .wide{grid-column:auto}.hero h1{font-size:34px}.stat strong{font-size:23px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.brand{font-size:13px}.header-link{padding:7px 10px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">DW</div><div>DWC TOKEN MALL<small>MEMBER & REWARDS PORTAL</small></div></div><a class="header-link" id="adminLink" href="/admin">ADMIN</a></header>
+<main>
+<section id="homeView">
+  <div class="hero"><div class="eyebrow">WELCOME TO DWC TOKEN MALL</div><h1>आपका अपना डिजिटल मेंबर अकाउंट</h1><p>अपना नाम और मोबाइल नंबर दर्ज करें। आपका Member ID और Referral Code अपने आप बन जाएगा।</p></div>
+  <div class="card narrow"><h2>नया सदस्य पंजीकरण</h2><form id="registerForm">
+    <div class="field"><label for="name">पूरा नाम</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="अपना नाम लिखें" required></div>
+    <div class="field"><label for="phone">मोबाइल नंबर</label><input id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required></div>
+    <div class="field"><label for="referral">Referral Code <span class="muted">(वैकल्पिक)</span></label><input id="referral" name="referralCode" maxlength="24" placeholder="जिन्होंने आमंत्रित किया उनका कोड"></div>
+    <button class="btn full" id="registerBtn" type="submit">मेरा अकाउंट बनाएँ</button><div class="message" id="registerMsg"></div>
+  </form><div class="fineprint">मोबाइल नंबर का उपयोग आपके सदस्य खाते की पहचान के लिए किया जाता है। एक मोबाइल नंबर से एक ही सदस्य खाता बनाया जा सकता है।</div></div>
+  <div class="notice narrow">ध्यान दें: अपने Referral Code को सुरक्षित रखें। इसे साझा करके नए सदस्यों को आमंत्रित कर सकते हैं। Token reward के नियम Admin द्वारा नियंत्रित होते हैं।</div>
+</section>
+
+<section id="memberView" class="hidden">
+  <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
+  <div class="grid">
+    <div class="stat"><small>Token Balance</small><strong id="balance">0</strong></div>
+    <div class="stat"><small>Member ID</small><strong id="memberId" style="font-size:18px">—</strong></div>
+    <div class="stat"><small>Referral Code</small><strong id="refCode" style="font-size:18px">—</strong></div>
+  </div>
+  <div class="two">
+    <div class="card"><div class="row"><h2>सदस्य जानकारी</h2><span class="pill" id="statusPill">Active</span></div><div class="info-line"><span class="muted">नाम</span><span class="value" id="profileName">—</span></div><div class="info-line"><span class="muted">मोबाइल</span><span class="value" id="profilePhone">—</span></div><div class="info-line"><span class="muted">जुड़ने की तारीख</span><span class="value" id="createdAt">—</span></div><div class="actions" style="margin-top:15px"><button class="btn" id="copyCode">Referral Code कॉपी करें</button><button class="btn secondary" id="shareCode">शेयर करें</button></div><div class="message" id="copyMsg"></div></div>
+    <div class="card"><h2>Referral जानकारी</h2><div class="info-line"><span class="muted">आपके आमंत्रित सदस्य</span><span class="value" id="refCount">0</span></div><p class="muted tiny">आपका Referral Code साझा करें। आपके कोड से पंजीकरण करने वाले सदस्य यहाँ दिखाई देंगे।</p><div class="table-wrap"><table><thead><tr><th>सदस्य</th><th>जुड़ने की तारीख</th></tr></thead><tbody id="referralsBody"></tbody></table></div></div>
+  </div>
+  <div class="card section"><h2>Token Transaction History</h2><div class="table-wrap"><table><thead><tr><th>प्रकार</th><th>विवरण</th><th>Token</th><th>तारीख</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
+  <div class="row"><span class="muted tiny">खाता इस ब्राउज़र में खुला रहेगा।</span><button class="btn secondary" id="logoutBtn">Logout</button></div>
+</section>
+
+<section id="adminView" class="hidden">
+  <div class="hero"><div class="eyebrow">DWC ADMIN CONSOLE</div><h1>Admin Dashboard</h1><p>सदस्य, Token और Referral गतिविधि प्रबंधित करें।</p></div>
+  <div id="adminLogin" class="card narrow"><h2>Admin Login</h2><form id="adminLoginForm"><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn full" id="adminLoginBtn">Login</button><div class="message" id="adminLoginMsg"></div></form></div>
+  <div id="adminPanel" class="hidden">
+    <div class="grid">
+      <div class="stat"><small>Total Members</small><strong id="statTotal">0</strong></div>
+      <div class="stat"><small>Active Members</small><strong id="statActive">0</strong></div>
+      <div class="stat"><small>Total Tokens</small><strong id="statTokens">0</strong></div>
+    </div>
+    <div class="admin-layout">
+      <div class="card"><h2>नया सदस्य जोड़ें</h2><form id="addMemberForm"><div class="field"><label>नाम</label><input id="newName" required maxlength="60"></div><div class="field"><label>मोबाइल नंबर</label><input id="newPhone" required maxlength="10" inputmode="numeric"></div><button class="btn">सदस्य जोड़ें</button><div class="message" id="addMsg"></div></form></div>
+      <div class="card"><h2>Token Settings</h2><form id="settingsForm"><div class="field"><label>Welcome Bonus</label><input id="welcomeBonus" type="number" min="0" max="1000000" required></div><div class="field"><label>Referral Reward</label><input id="referralReward" type="number" min="0" max="1000000" required></div><button class="btn">Settings Save करें</button><div class="message" id="settingsMsg"></div></form></div>
+      <div class="card wide"><h2>Token Adjust करें</h2><form id="tokenForm"><div class="two"><div class="field"><label>Member ID</label><input id="tokenUserId" type="number" min="1" placeholder="जैसे 1001" required></div><div class="field"><label>Token Amount (+ / -)</label><input id="tokenAmount" type="number" min="-1000000" max="1000000" required></div></div><div class="field"><label>विवरण</label><input id="tokenNote" maxlength="120" placeholder="Admin adjustment"></div><button class="btn">Token Update करें</button><div class="message" id="tokenMsg"></div></form></div>
+      <div class="card wide"><div class="row"><h2>सदस्य सूची</h2><button class="btn secondary" id="refreshAdmin">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>Referral</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersBody"></tbody></table></div></div>
+      <div class="card wide"><div class="row"><h2>Recent Transactions</h2><button class="btn secondary" id="loadTx">Load</button></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead><tbody id="adminTxBody"></tbody></table></div></div>
+    </div>
+    <div class="row" style="margin-top:18px"><span class="muted tiny">Admin session</span><button class="btn secondary" id="adminLogout">Logout</button></div>
+  </div>
+</section>
+</main>
+<footer>DWC TOKEN MALL · Member Portal</footer>
+<script>
+const $=id=>document.getElementById(id);
+const isAdmin=location.pathname==="/admin";
+$("adminLink").classList.toggle("hidden",isAdmin);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function date(v){return v?new Date(v).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";}
+async function api(url,opts={}) {
+  const r=await fetch(url,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||"Request failed");
+  return d;
+}
+function msg(id,text,ok=false){$(id).textContent=text||"";$(id).style.color=ok?"var(--green)":"var(--red)";}
+function show(id){["homeView","memberView","adminView"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
+function showAdminPanel(yes){$("adminLogin").classList.toggle("hidden",yes);$("adminPanel").classList.toggle("hidden",!yes);}
+const refFromUrl=new URLSearchParams(location.search).get("ref");if(refFromUrl)$("referral").value=refFromUrl.toUpperCase();
+
+async function loadMember(){
+  const d=await api("/api/me");const u=d.user;
+  $("welcomeName").textContent="नमस्ते, "+u.name;
+  $("balance").textContent=u.balance.toLocaleString("en-IN");
+  $("memberId").textContent=u.memberId;$("refCode").textContent=u.referralCode;
+  $("profileName").textContent=u.name;$("profilePhone").textContent=u.phone;$("createdAt").textContent=date(u.createdAt);
+  $("statusPill").textContent=u.status==="active"?"Active":"Suspended";
+  $("refCount").textContent=d.referrals.length;
+  $("referralsBody").innerHTML=d.referrals.length?d.referrals.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='2' class='muted'>अभी कोई referral नहीं है।</td></tr>";
+  $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
+  show("memberView");
+}
+$("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("registerBtn").disabled=true;msg("registerMsg","खाता बनाया जा रहा है...");
+  try{await api("/api/register",{method:"POST",body:JSON.stringify({name:$("name").value,phone:$("phone").value,referralCode:$("referral").value})});await loadMember();}
+  catch(err){msg("registerMsg",err.message);}
+  finally{$("registerBtn").disabled=false;}
+});
+$("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("refCode").textContent);msg("copyMsg","Referral Code कॉपी हो गया।",true);}catch{msg("copyMsg","कॉपी नहीं हुआ। कोड को चुनकर कॉपी करें।");}});
+$("shareCode").addEventListener("click",async()=>{const u=location.origin+"/?ref="+encodeURIComponent($("refCode").textContent);try{if(navigator.share)await navigator.share({title:"DWC TOKEN MALL",text:"मेरे Referral Code से जुड़ें: "+$("refCode").textContent,url:u});else{await navigator.clipboard.writeText(u);msg("copyMsg","Referral link कॉपी हो गया।",true);}}catch{}});
+$("logoutBtn").addEventListener("click",async()=>{await api("/api/logout",{method:"POST"});location.href="/";});
+
+async function loadAdmin(){
+  const d=await api("/api/admin/summary");showAdminPanel(true);
+  $("statTotal").textContent=d.stats.total;$("statActive").textContent=d.stats.active;$("statTokens").textContent=Number(d.stats.tokens).toLocaleString("en-IN");
+  $("welcomeBonus").value=d.settings.welcome_bonus??10;$("referralReward").value=d.settings.referral_reward??50;
+  $("membersBody").innerHTML=d.members.length?d.members.map(u=>"<tr><td>"+esc(u.memberId)+"</td><td>"+esc(u.name)+"</td><td>"+esc(u.phone)+"</td><td>"+esc(u.referralCode)+"</td><td>"+Number(u.balance).toLocaleString("en-IN")+"</td><td><span class='pill "+(u.status==="active"?"":"off")+"'>"+esc(u.status)+"</span></td><td><button class='btn secondary' data-id='"+Number(u.memberId.replace("DWC",""))+"' data-status='"+(u.status==="active"?"suspended":"active")+"'>"+(u.status==="active"?"Suspend":"Activate")+"</button></td></tr>").join(""):"<tr><td colspan='7' class='muted'>अभी कोई सदस्य नहीं है।</td></tr>";
+  $("membersBody").querySelectorAll("button[data-id]").forEach(b=>b.addEventListener("click",async()=>{try{await api("/api/admin/members/"+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status})});await loadAdmin();}catch(e){alert(e.message);}}));
+}
+$("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();$("adminLoginBtn").disabled=true;msg("adminLoginMsg","Login हो रहा है...");try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("adminPassword").value})});await loadAdmin();}catch(err){msg("adminLoginMsg",err.message);}finally{$("adminLoginBtn").disabled=false;}});
+$("addMemberForm").addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/admin/members",{method:"POST",body:JSON.stringify({name:$("newName").value,phone:$("newPhone").value})});msg("addMsg","सदस्य बन गया: "+d.member.memberId+" · Code: "+d.member.referralCode,true);$("addMemberForm").reset();await loadAdmin();}catch(err){msg("addMsg",err.message);}});
+$("settingsForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/settings",{method:"POST",body:JSON.stringify({welcome_bonus:$("welcomeBonus").value,referral_reward:$("referralReward").value})});msg("settingsMsg","Settings save हो गईं।",true);}catch(err){msg("settingsMsg",err.message);}});
+$("tokenForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/admin/tokens",{method:"POST",body:JSON.stringify({userId:$("tokenUserId").value,amount:$("tokenAmount").value,note:$("tokenNote").value})});msg("tokenMsg","Token balance update हो गया।",true);$("tokenForm").reset();await loadAdmin();}catch(err){msg("tokenMsg",err.message);}});
+$("refreshAdmin").addEventListener("click",()=>loadAdmin().catch(e=>alert(e.message)));
+$("loadTx").addEventListener("click",async()=>{try{const d=await api("/api/admin/transactions");$("adminTxBody").innerHTML=d.transactions.map(x=>"<tr><td>"+esc(x.name)+"<br><span class='muted'>"+esc(x.phone)+"</span></td><td>"+esc(x.type)+"</td><td>"+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+esc(x.note||"—")+"</td><td>"+date(x.created_at)+"</td></tr>").join("")||"<tr><td colspan='5'>No transactions</td></tr>";}catch(e){alert(e.message);}});
+$("adminLogout").addEventListener("click",async()=>{await api("/api/logout",{method:"POST"});location.reload();});
+
+(async()=>{
+  if(isAdmin){
+    show("adminView");
+    try{await loadAdmin();}catch(e){if(e.message==="Admin login आवश्यक है।")showAdminPanel(false);else showAdminPanel(false);}
+  }else{
+    try{await loadMember();}catch{show("homeView");}
+  }
+})();
+</script>
+</body></html>
