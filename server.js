@@ -105,11 +105,18 @@ function adminOnly(req,res,next) {
   next();
 }
 const ipHits = new Map();
+const pinLoginHits = new Map();
 function rateLimit(req,res,next) {
   const key=req.ip || "unknown", now=Date.now();
   const recent=(ipHits.get(key)||[]).filter(t=>now-t<600000);
   if(recent.length>=8) return res.status(429).json({error:"बहुत अधिक प्रयास हुए। कुछ देर बाद फिर कोशिश करें।"});
   recent.push(now); ipHits.set(key,recent); next();
+}
+function pinLoginRateLimit(req,res,next) {
+  const key=(req.ip||"unknown")+":"+cleanText(req.body.referralCode,24).toUpperCase();
+  const now=Date.now(), recent=(pinLoginHits.get(key)||[]).filter(t=>now-t<900000);
+  if(recent.length>=6) return res.status(429).json({error:"इस Referral Code पर कई प्रयास हो चुके हैं। 15 मिनट बाद फिर कोशिश करें।"});
+  recent.push(now); pinLoginHits.set(key,recent); next();
 }
 
 app.get("/health",async(req,res)=>{
@@ -221,7 +228,7 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
     next(e);
   } finally { client.release(); }
 });
-app.post("/api/login",rateLimit,async(req,res,next)=>{
+app.post("/api/login",rateLimit,pinLoginRateLimit,async(req,res,next)=>{
   const referralCode=cleanText(req.body.referralCode,24).toUpperCase();
   const pin=String(req.body.pin||"");
   if(!/^DWC[A-F0-9]{8}$/.test(referralCode)||!validPin(pin)) return res.status(400).json({error:"Referral Code और 6 अंकों का PIN सही भरें।"});
