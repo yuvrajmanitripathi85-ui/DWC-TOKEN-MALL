@@ -40,7 +40,7 @@ function identifyDevice(ua) {
   const browser=/Edg\//i.test(value)?"Edge":/Firefox\//i.test(value)?"Firefox":/Chrome\//i.test(value)&&!/Edg\//i.test(value)?"Chrome":/Safari\//i.test(value)&&!/Chrome\//i.test(value)?"Safari":"Browser";
   return os+" · "+browser;
 }
-function validPin(pin) { return /^\\d{6}$/.test(String(pin||"")); }
+function validPin(pin) { return /^\d{6}$/.test(String(pin||"")); }
 function validPassword(password) { return typeof password==="string" && password.length>=8 && password.length<=128; }
 function derivePin(pin,salt) {
   return new Promise((resolve,reject)=>crypto.scrypt(String(pin),Buffer.from(salt,"hex"),64,{N:16384,r:8,p:1,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
@@ -232,9 +232,9 @@ app.post("/api/transfers",memberOnly,async(req,res,next)=>{
 app.post("/api/login",rateLimit,pinLoginRateLimit,async(req,res,next)=>{
   const memberId=String(req.body.memberId||"").trim().toUpperCase();
   const password=String(req.body.password||"");
-  const match=memberId.match(/^DWC(\\d{1,18})$/);
+  const match=memberId.match(/^DWC(\d{1,18})$/);
   if(!match||password.length<6||password.length>128) return res.status(400).json({error:"Member ID और पासवर्ड सही भरें।"});
-  const idText=match[1].replace(/^0+(?=\\d)/,"");
+  const idText=match[1].replace(/^0+(?=\d)/,"");
   try {
     const r=await pool.query("SELECT id,status,password_hash,pin_hash FROM users WHERE id::text=$1",[idText]);
     if(!r.rowCount||r.rows[0].status!=="active") return res.status(401).json({error:"Member ID या पासवर्ड सही नहीं है।"});
