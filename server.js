@@ -385,6 +385,40 @@ async function cleanupMembersWithExactly100Points() {
   } finally { client.release(); }
 }
 
+async function cleanupExactlyFourMembersOnce() {
+  if(process.env.CLEANUP_EXACTLY_FOUR_MEMBERS_ONCE!=="true") return;
+  const key="cleanup_exactly_four_members_once";
+  const client=await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("LOCK TABLE users IN ACCESS EXCLUSIVE MODE");
+    const done=await client.query("SELECT value FROM settings WHERE key=$1 FOR UPDATE",[key]);
+    if(done.rowCount) {
+      await client.query("COMMIT");
+      return;
+    }
+    const targets=await client.query("SELECT id FROM users ORDER BY id FOR UPDATE");
+    const ids=targets.rows.map(row=>row.id);
+    let deleted=0;
+    if(ids.length===4) {
+      await client.query("UPDATE users SET referred_by=NULL WHERE referred_by=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM transfer_requests WHERE sender_id=ANY($1::bigint[]) OR recipient_id=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM transactions WHERE user_id=ANY($1::bigint[])",[ids]);
+      await client.query("DELETE FROM sessions WHERE user_id=ANY($1::bigint[])",[ids]);
+      const removed=await client.query("DELETE FROM users WHERE id=ANY($1::bigint[]) RETURNING id",[ids]);
+      deleted=removed.rowCount;
+    }
+    const result=ids.length===4?"deleted":"skipped_count_"+ids.length;
+    await client.query("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value",[key,result]);
+    await client.query("COMMIT");
+    if(deleted===4) console.log("[DWC cleanup] Deleted all 4 member accounts and their related sessions, transfers and transactions.");
+    else console.log("[DWC cleanup] No accounts deleted; expected exactly 4 members but found "+ids.length+".");
+  } catch(e) {
+    await client.query("ROLLBACK").catch(()=>{});
+    throw e;
+  } finally { client.release(); }
+}
+
 async function init() {
   const schema =
     "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,pin_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
@@ -398,6 +432,7 @@ async function init() {
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
   await pool.query(schema);
   await cleanupMembersWithExactly100Points();
+  await cleanupExactlyFourMembersOnce();
   app.listen(PORT,"0.0.0.0",()=>console.log("DWC TOKEN MALL listening on "+PORT));
 }
 init().catch(err=>{console.error("Startup failed",err);process.exit(1);});
