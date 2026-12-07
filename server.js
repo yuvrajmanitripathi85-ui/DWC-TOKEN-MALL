@@ -32,15 +32,15 @@ function readCookie(req, name) {
 }
 function setCookie(res, token) { res.setHeader("Set-Cookie", cookieName + "=" + encodeURIComponent(token) + "; " + cookieAttrs); }
 function clearCookie(res) { res.setHeader("Set-Cookie", cookieName + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"); }
-function cleanText(v, n) { return String(v || "").trim().replace(/\\s+/g, " ").slice(0, n); }
-function phoneDigits(v) { return String(v || "").replace(/\\D/g, "").replace(/^91(?=\\d{10}$)/, ""); }
+function cleanText(v, n) { return String(v || "").trim().replace(/\s+/g, " ").slice(0, n); }
+function phoneDigits(v) { return String(v || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""); }
 function identifyDevice(ua) {
   const value=String(ua||"");
   const os=/Android/i.test(value)?"Android":/iPhone|iPod/i.test(value)?"iPhone":/iPad/i.test(value)?"iPad":/Macintosh|Mac OS X/i.test(value)?"Mac":/Windows/i.test(value)?"Windows":/Linux/i.test(value)?"Linux":"अनजान डिवाइस";
-  const browser=/Edg\\//i.test(value)?"Edge":/Firefox\\//i.test(value)?"Firefox":/Chrome\\//i.test(value)&&!/Edg\\//i.test(value)?"Chrome":/Safari\\//i.test(value)&&!/Chrome\\//i.test(value)?"Safari":"Browser";
+  const browser=/Edg\//i.test(value)?"Edge":/Firefox\//i.test(value)?"Firefox":/Chrome\//i.test(value)&&!/Edg\//i.test(value)?"Chrome":/Safari\//i.test(value)&&!/Chrome\//i.test(value)?"Safari":"Browser";
   return os+" · "+browser;
 }
-function validPin(pin) { return /^\\d{6}$/.test(String(pin||"")); }
+function validPin(pin) { return /^\d{6}$/.test(String(pin||"")); }
 function derivePin(pin,salt) {
   return new Promise((resolve,reject)=>crypto.scrypt(String(pin),Buffer.from(salt,"hex"),64,{N:16384,r:8,p:1,maxmem:64*1024*1024},(err,key)=>err?reject(err):resolve(key)));
 }
