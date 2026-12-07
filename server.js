@@ -141,6 +141,57 @@ app.get("/api/me",memberOnly,async(req,res,next)=>{
     res.json({user:publicUser(u.rows[0]),referrals:refs.rows,transactions:transactions.rows});
   } catch(e) { next(e); }
 });
+app.post("/api/transfers",memberOnly,async(req,res,next)=>{
+  const referralCode=cleanText(req.body.referralCode,24).toUpperCase();
+  const amount=Number(req.body.amount);
+  const requestId=String(req.body.requestId||"");
+  if(!/^DWC[A-F0-9]{8}$/.test(referralCode)) return res.status(400).json({error:"सही Referral Code दर्ज करें।"});
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000) return res.status(400).json({error:"1 से 1000000 तक पॉइंट भेज सकते हैं।"});
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return res.status(400).json({error:"ट्रांसफर अनुरोध सही नहीं है। दोबारा प्रयास करें।"});
+  const senderId=Number(req.auth.userId);
+  const client=await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const target=await client.query("SELECT id,referral_code,status FROM users WHERE referral_code=$1",[referralCode]);
+    if(!target.rowCount) { await client.query("ROLLBACK"); return res.status(404).json({error:"यह Referral Code किसी सदस्य का नहीं मिला।"}); }
+    const recipientId=Number(target.rows[0].id);
+    if(recipientId===senderId) { await client.query("ROLLBACK"); return res.status(400).json({error:"आप अपने ही खाते में पॉइंट नहीं भेज सकते।"}); }
+
+    const locked=await client.query("SELECT id,name,status,balance FROM users WHERE id=ANY($1::bigint[]) ORDER BY id FOR UPDATE",[[senderId,recipientId]]);
+    if(locked.rowCount!==2) { await client.query("ROLLBACK"); return res.status(404).json({error:"सदस्य खाता नहीं मिला।"}); }
+    const sender=locked.rows.find(x=>Number(x.id)===senderId);
+    const recipient=locked.rows.find(x=>Number(x.id)===recipientId);
+    if(!sender||sender.status!=="active"||!recipient||recipient.status!=="active") {
+      await client.query("ROLLBACK"); return res.status(400).json({error:"दोनों सदस्य खाते सक्रिय होने चाहिए।"});
+    }
+
+    const existing=await client.query("SELECT sender_id,recipient_id,amount FROM transfer_requests WHERE request_id=$1",[requestId]);
+    if(existing.rowCount) {
+      const old=existing.rows[0];
+      await client.query("ROLLBACK");
+      if(Number(old.sender_id)===senderId&&Number(old.recipient_id)===recipientId&&Number(old.amount)===amount) return res.json({ok:true,duplicate:true,message:"यह ट्रांसफर पहले ही पूरा हो चुका है।"});
+      return res.status(409).json({error:"यह अनुरोध पहले इस्तेमाल हो चुका है।"});
+    }
+    await client.query("INSERT INTO transfer_requests(request_id,sender_id,recipient_id,amount) VALUES($1,$2,$3,$4)",[requestId,senderId,recipientId,amount]);
+
+    const debit=await client.query("UPDATE users SET balance=balance-$1 WHERE id=$2 AND balance >= $1 RETURNING balance",[amount,senderId]);
+    if(!debit.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({error:"आपके खाते में इतने पॉइंट उपलब्ध नहीं हैं।"}); }
+    const credit=await client.query("UPDATE users SET balance=balance+$1 WHERE id=$2 RETURNING balance",[amount,recipientId]);
+    if(!credit.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({error:"पॉइंट प्राप्त करने वाला खाता उपलब्ध नहीं है।"}); }
+
+    await tx(client,senderId,"transfer_sent",-amount,"पॉइंट भेजे: "+referralCode);
+    await tx(client,recipientId,"transfer_received",amount,"पॉइंट प्राप्त: "+(sender.name||"सदस्य"));
+    await client.query("COMMIT");
+    res.json({ok:true,senderBalance:Number(debit.rows[0].balance),message:amount+" पॉइंट सफलतापूर्वक भेज दिए गए।"});
+  } catch(e) {
+    await client.query("ROLLBACK").catch(()=>{});
+    if(e.code==="23505") {
+      const prior=await pool.query("SELECT sender_id,recipient_id,amount FROM transfer_requests WHERE request_id=$1",[requestId]).catch(()=>({rows:[]}));
+      if(prior.rows&&prior.rows.length&&Number(prior.rows[0].sender_id)===senderId&&Number(prior.rows[0].recipient_id)===Number(req.body.recipientId)&&Number(prior.rows[0].amount)===amount) return res.json({ok:true,duplicate:true,message:"यह ट्रांसफर पहले ही पूरा हो चुका है।"});
+    }
+    next(e);
+  } finally { client.release(); }
+});
 app.post("/api/logout",async(req,res,next)=>{
   try { const t=readCookie(req,cookieName); if(t) await pool.query("DELETE FROM sessions WHERE token=$1",[t]); clearCookie(res); res.json({ok:true}); }
   catch(e) { next(e); }
@@ -226,6 +277,7 @@ async function init() {
   const schema =
     "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS transactions(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id),type VARCHAR(32) NOT NULL,amount BIGINT NOT NULL,note VARCHAR(160),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
+    "CREATE TABLE IF NOT EXISTS transfer_requests(request_id UUID PRIMARY KEY,sender_id BIGINT NOT NULL REFERENCES users(id),recipient_id BIGINT NOT NULL REFERENCES users(id),amount BIGINT NOT NULL CHECK(amount>0),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,expires_at TIMESTAMPTZ NOT NULL);" +
     "CREATE TABLE IF NOT EXISTS settings(key VARCHAR(40) PRIMARY KEY,value VARCHAR(40) NOT NULL);" +
     "INSERT INTO settings(key,value) VALUES('welcome_bonus','10'),('referral_reward','50') ON CONFLICT(key) DO NOTHING;";
