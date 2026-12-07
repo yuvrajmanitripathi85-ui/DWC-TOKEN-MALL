@@ -228,7 +228,7 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
   </div>
 
   <div class="feature-panel section" id="dailyRewards">
-    <h2>✦ Daily Rewards Center</h2><p class="muted tiny">हर दिन एक बार 5 DWC ऐप-पॉइंट का चेक-इन। लगातार दिनों की गिनती भी दिखेगी।</p>
+    <h2>✦ Daily Rewards Center</h2><p class="muted tiny">हर दिन एक बार 5 DWC ऐप-पॉइंट का चेक-इन। कुल दैनिक चेक-इन की गिनती भी दिखेगी।</p>
     <div class="row"><strong id="dailyRewardStatus">आज का स्टेटस लोड हो रहा है…</strong><button class="btn" id="claimDailyReward" type="button">आज का रिवॉर्ड लें</button></div><p class="muted tiny" id="dailyRewardStreak"></p><div class="message" id="dailyRewardMsg"></div>
   </div>
   <div class="feature-panel section" id="memberLevels">
@@ -455,7 +455,7 @@ async function loadNewFeatures(){
   $("dailyRewardStatus").textContent=d.daily.claimed?"✓ آج کا ریوارد مل چکا ہے":"آج کا ریوارد उपलब्ध है";
   $("claimDailyReward").disabled=!!d.daily.claimed;
   $("claimDailyReward").textContent=d.daily.claimed?"आज का रिवॉर्ड मिल गया":"5 पॉइंट क्लेम करें";
-  $("dailyRewardStreak").textContent="लगातार चेक-इन: "+d.daily.streak+" दिन · कुल दैनिक क्लेम: "+d.daily.totalClaims;
+  $("dailyRewardStreak").textContent="कुल दैनिक चेक-इन: "+d.daily.totalClaims;
   const level=d.level;
   $("memberLevelName").textContent=level.name;
   $("memberLevelBadge").textContent=level.badge;
