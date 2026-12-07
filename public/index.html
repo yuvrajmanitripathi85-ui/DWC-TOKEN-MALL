@@ -132,6 +132,7 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 .intro-bottom h2{font-size:clamp(25px,4vw,36px);margin:0 0 8px}.intro-bottom p{color:#b8c5d5;margin:0 auto 20px;max-width:600px}
 .intro-footer{padding:28px 16px 10px;text-align:center;color:#7f91a8;font-size:11px}
 .feature-panel{border:1px solid #3b5068;border-radius:18px;background:linear-gradient(145deg,#182a40e8,#101c2de8);padding:20px;margin:16px 0}
+#qrVideo{background:#000;min-height:180px;max-height:320px;object-fit:cover}#aiHelpAnswer{white-space:pre-wrap;color:#d7e5f4}
 .feature-panel h2{margin:0 0 12px;font-size:18px}
 .notification-item,.ticket-item{padding:13px 0;border-bottom:1px solid #33465d}
 .notification-item:last-child,.ticket-item:last-child{border-bottom:0}
@@ -208,7 +209,7 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 <section id="memberView" class="hidden">
   <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
   <div class="dashboard-banner"><div><div class="banner-kicker">✦ DWC REWARD FEST ✦</div><h2>आपका मेंबर सफ़र, अब और शानदार!</h2><p>अपना बैलेंस देखें, दोस्तों को आमंत्रित करें और नए मेंबर रिवॉर्ड्स पर नज़र रखें। सभी Points ऐप के अंदर इस्तेमाल के लिए हैं।</p></div><div class="banner-seal">BONUS<br>ZONE</div></div>
-  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#tokenPocket">◈ Token Pocket</a><a href="#rewardZone">✦ Rewards</a><a href="#referralCard">♧ Referral</a><a href="#transferCard">⇄ Transfer</a><a href="#historyCard">◷ History</a><a href="#notificationsCard">♧ Notifications</a><a href="#supportCard">? Support</a><a href="#passwordManagement">⌑ Security</a></nav>
+  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#tokenPocket">◈ Token Pocket</a><a href="#dailyRewards">✦ Daily Rewards</a><a href="#memberLevels">♛ Levels</a><a href="#referralLeaderboard">🏆 Leaderboard</a><a href="#aiHelp">🤖 AI Help</a><a href="#qrScanner">▦ QR Scanner</a><a href="#membershipCard">▣ Member Card</a><a href="#rewardZone">Rewards</a><a href="#referralCard">Referral</a><a href="#transferCard">Transfer</a><a href="#historyCard">History</a><a href="#notificationsCard">Notifications</a><a href="#supportCard">Support</a><a href="#passwordManagement">Security</a></nav>
   <section class="wallet-pocket" id="tokenPocket" aria-label="Token Pocket wallet">
     <div class="wallet-top"><div><div class="wallet-label">◈ DWC DIGITAL WALLET</div><h2 class="wallet-title">Token Pocket</h2></div><span class="reward-tag">MEMBER WALLET</span></div>
     <div class="wallet-main"><small>आपका उपलब्ध पॉइंट बैलेंस</small><strong><span id="walletBalance">0</span> <small style="display:inline;color:#f4d18c;font-size:12px">DWC POINTS</small></strong></div>
@@ -224,6 +225,28 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
     <div class="stat"><small>Token Balance</small><strong id="balance">0</strong></div>
     <div class="stat"><small>Member ID</small><strong id="memberId" style="font-size:18px">—</strong></div>
     <div class="stat"><small>Referral Code</small><strong id="refCode" style="font-size:18px">—</strong></div>
+  </div>
+
+  <div class="feature-panel section" id="dailyRewards">
+    <h2>✦ Daily Rewards Center</h2><p class="muted tiny">हर दिन एक बार 5 DWC ऐप-पॉइंट का चेक-इन। लगातार दिनों की गिनती भी दिखेगी।</p>
+    <div class="row"><strong id="dailyRewardStatus">आज का स्टेटस लोड हो रहा है…</strong><button class="btn" id="claimDailyReward" type="button">आज का रिवॉर्ड लें</button></div><p class="muted tiny" id="dailyRewardStreak"></p><div class="message" id="dailyRewardMsg"></div>
+  </div>
+  <div class="feature-panel section" id="memberLevels">
+    <h2>♛ Member Levels & Badges</h2><p class="muted tiny">आपके खाते में अब तक मिले पॉइंट के आधार पर सदस्य स्तर।</p>
+    <div class="row"><strong id="memberLevelName">—</strong><span class="pill" id="memberLevelBadge">—</span></div><div class="info-line"><span class="muted">प्राप्त पॉइंट</span><strong id="memberLevelProgress">0</strong></div><p class="muted tiny" id="memberLevelNext"></p>
+  </div>
+  <div class="feature-panel section" id="referralLeaderboard">
+    <h2>🏆 Referral Leaderboard</h2><p class="muted tiny">सबसे अधिक सफल रेफरल वाले सदस्यों की सूची।</p><div class="table-wrap"><table><thead><tr><th>रैंक</th><th>सदस्य</th><th>रेफरल</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="3">लोड हो रहा है…</td></tr></tbody></table></div>
+  </div>
+  <div class="feature-panel section" id="aiHelp">
+    <h2>🤖 DWC AI Help Assistant</h2><p class="muted tiny">DWC के सामान्य सवालों के लिए स्मार्ट हेल्प।</p><div class="field"><label for="aiHelpQuestion">अपना सवाल लिखें</label><input id="aiHelpQuestion" maxlength="300" placeholder="जैसे पॉइंट कैसे मिलते हैं?"></div><button class="btn" id="askAiHelp" type="button">जवाब देखें</button><p class="message" id="aiHelpAnswer" aria-live="polite"></p>
+  </div>
+  <div class="feature-panel section" id="qrScanner">
+    <h2>▦ QR Reward Scanner</h2><p class="muted tiny">DWC के अधिकृत QR को स्कैन करके कोड पढ़ें। कैमरा अनुमति आवश्यक है। स्कैन मात्र से पॉइंट नहीं जुड़ेंगे; ऑफर की वैधता अलग से जाँची जाएगी।</p>
+    <div class="actions"><button class="btn" id="startQrScanner" type="button">कैमरा शुरू करें</button><button class="btn secondary" id="stopQrScanner" type="button">कैमरा बंद करें</button></div><video id="qrVideo" playsinline muted style="display:none;width:100%;max-width:360px;border-radius:14px;margin-top:12px"></video><p class="message" id="qrScanResult" aria-live="polite">स्कैनर तैयार है।</p>
+  </div>
+  <div class="feature-panel section" id="membershipCard">
+    <h2>▣ Digital Membership Card</h2><div style="border:1px solid #c69b56;border-radius:18px;padding:20px;background:linear-gradient(125deg,#17243a,#263956);max-width:520px"><div class="eyebrow">DWC TOKEN MALL · MEMBER</div><h2 id="digitalCardName">—</h2><div class="info-line"><span class="muted">Member ID</span><strong id="digitalCardId">—</strong></div><div class="info-line"><span class="muted">Referral Code</span><strong id="digitalCardReferral">—</strong></div><div class="info-line"><span class="muted">Member Since</span><strong id="digitalCardSince">—</strong></div><span class="pill">ACTIVE MEMBER</span></div><p class="muted tiny">यह डिजिटल पहचान कार्ड है; इसे सरकारी पहचान-पत्र या भुगतान कार्ड के रूप में इस्तेमाल नहीं किया जा सकता।</p>
   </div>
   <section class="card reward-zone section" id="rewardZone">
     <div class="reward-heading"><div><h2>कूपन और रिवॉर्ड ज़ोन</h2><p>आपके लिए पाँच खास रिवॉर्ड कार्ड</p></div><span class="reward-tag">✦ 5 SPECIAL REWARDS</span></div>
@@ -333,7 +356,7 @@ async function loadMember(){
   $("referralsBody").innerHTML=d.referrals.length?d.referrals.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='2' class='muted'>अभी कोई referral नहीं है।</td></tr>";
   const txLabels={welcome:"स्वागत पॉइंट",referral:"रेफरल इनाम",admin_credit:"एडमिन द्वारा जोड़े गए",admin_debit:"एडमिन द्वारा घटाए गए",transfer_sent:"भेजे गए पॉइंट",transfer_received:"प्राप्त पॉइंट"};
   $("transactionsBody").innerHTML=d.transactions.length?d.transactions.map(x=>"<tr><td>"+esc(txLabels[x.type]||x.type)+"</td><td>"+esc(x.note||"—")+"</td><td>"+(Number(x.amount)>0?"+":"")+Number(x.amount).toLocaleString("en-IN")+"</td><td>"+date(x.created_at)+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>अभी कोई transaction नहीं है।</td></tr>";
-  await Promise.all([loadNotifications(),loadSupportTickets()]);
+  await Promise.all([loadNotifications(),loadSupportTickets(),loadNewFeatures()]);
   show("memberView");
 }
 $("loginForm").addEventListener("submit",async e=>{
@@ -425,5 +448,58 @@ $("revokeOtherSessions").addEventListener("click",async()=>{if(!confirm("दू�
     try{await loadMember();}catch{show(refFromUrl?"homeView":"introView");}
   }
 })();
+
+let qrStream=null,qrFrame=0;
+async function loadNewFeatures(){
+  const d=await api("/api/me/features");
+  $("dailyRewardStatus").textContent=d.daily.claimed?"✓ آج کا ریوارد مل چکا ہے":"آج کا ریوارد उपलब्ध है";
+  $("claimDailyReward").disabled=!!d.daily.claimed;
+  $("claimDailyReward").textContent=d.daily.claimed?"आज का रिवॉर्ड मिल गया":"5 पॉइंट क्लेम करें";
+  $("dailyRewardStreak").textContent="लगातार चेक-इन: "+d.daily.streak+" दिन · कुल दैनिक क्लेम: "+d.daily.totalClaims;
+  const level=d.level;
+  $("memberLevelName").textContent=level.name;
+  $("memberLevelBadge").textContent=level.badge;
+  $("memberLevelProgress").textContent=Number(level.earned).toLocaleString("en-IN")+" पॉइंट";
+  $("memberLevelNext").textContent=level.next?level.next+" पॉइंट पर अगला स्तर":"आप सर्वोच्च स्तर पर हैं।";
+  $("leaderboardBody").innerHTML=d.leaderboard.length?d.leaderboard.map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(x.name)+"</td><td>"+Number(x.referrals).toLocaleString("en-IN")+"</td></tr>").join(""):"<tr><td colspan='3'>अभी कोई रेफरल रिकॉर्ड नहीं है।</td></tr>";
+  $("digitalCardName").textContent=d.user.name;
+  $("digitalCardId").textContent=d.user.memberId;
+  $("digitalCardReferral").textContent=d.user.referralCode;
+  $("digitalCardSince").textContent=date(d.user.createdAt);
+}
+$("claimDailyReward").addEventListener("click",async()=>{
+  $("claimDailyReward").disabled=true;
+  try{const d=await api("/api/me/daily-reward",{method:"POST"});msg("dailyRewardMsg",d.message,true);await loadMember();}
+  catch(e){msg("dailyRewardMsg",e.message);$("claimDailyReward").disabled=false;}
+});
+$("askAiHelp").addEventListener("click",()=>{
+  const q=$("aiHelpQuestion").value.trim().toLowerCase();
+  const answers=[
+    [/point|token|बैलेंस|balance/,"आपका DWC पॉइंट बैलेंस Token Pocket में दिखता है। पॉइंट केवल ऐप के अंदर इस्तेमाल के लिए हैं; इनका नकद मूल्य या बैंक निकासी नहीं है।"],
+    [/referral|रेफरल|कोड|invite/,"अपना Referral Code सदस्य जानकारी में देखें और Share बटन से साझा करें। सफल रेफरल की संख्या Referral सेक्शन में दिखेगी।"],
+    [/password|पासवर्ड|login|लॉगिन/,"Member ID और पासवर्ड से लॉगिन करें। पासवर्ड बदलने के लिए Account Security सेक्शन खोलें।"],
+    [/daily|रोज|रिवॉर्ड|reward/,"Daily Rewards में रोज़ एक बार चेक-इन कर सकते हैं। आज का क्लेम बटन उपलब्ध होने पर दबाएँ।"],
+    [/transfer|भेज|ट्रांसफर/,"Transfer Points सेक्शन में प्राप्तकर्ता का Referral Code और पॉइंट की संख्या भरें। भेजने से पहले विवरण जाँचें।"],
+    [/support|समस्या|help/,"Help & Support Center में विषय और समस्या लिखकर टिकट जमा करें।"]
+  ];
+  const found=answers.find(x=>x[0].test(q));
+  $("aiHelpAnswer").textContent=q?(found?found[1]:"इस सवाल का जवाब अभी उपलब्ध नहीं है। Help & Support Center में टिकट जमा करें।"):"पहले अपना सवाल लिखें।";
+});
+$("startQrScanner").addEventListener("click",async()=>{
+  try{
+    if(!("BarcodeDetector" in window)) throw new Error("इस ब्राउज़र में QR कैमरा स्कैनिंग उपलब्ध नहीं है। Chrome के नए संस्करण में खोलें।");
+    const detector=new BarcodeDetector({formats:["qr_code"]});
+    qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    const video=$("qrVideo");video.srcObject=qrStream;video.style.display="block";await video.play();
+    msg("qrScanResult","कैमरा चालू है—DWC QR को फ्रेम में रखें।",true);
+    const scan=async()=>{
+      if(!qrStream)return;
+      try{const codes=await detector.detect(video);if(codes.length){const raw=String(codes[0].rawValue||"").slice(0,300);$("qrScanResult").textContent="QR पढ़ा गया: "+raw+" · कृपया ऑफर की वैधता अधिकृत DWC स्रोत से जाँचें।";stopQrScanner();return;}}catch{}
+      qrFrame=requestAnimationFrame(scan);
+    };scan();
+  }catch(e){msg("qrScanResult",e.message||"कैमरा शुरू नहीं हो सका।");stopQrScanner();}
+});
+function stopQrScanner(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=0;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}const v=$("qrVideo");if(v){v.pause();v.srcObject=null;v.style.display="none";}}
+$("stopQrScanner").addEventListener("click",stopQrScanner);
 </script>
 </body></html>
