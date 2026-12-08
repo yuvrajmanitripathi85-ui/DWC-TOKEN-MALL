@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#081426"><meta name="description" content="DWC TOKEN MALL mobile member app">
+<meta name="theme-color" content="#081426"><meta name="description" content="DWC TOKEN MALL mobile member app"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DWC TOKEN MALL">
 <link rel="manifest" href="/app/manifest.webmanifest"><link rel="icon" href="/app/icon.svg" type="image/svg+xml">
 <title>DWC TOKEN MALL — App</title>
 <style>
@@ -19,7 +19,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font:700 13px inherit;curso
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">DWC</div><div>DWC TOKEN MALL<div class="tiny muted" style="letter-spacing:.16em">MEMBER APP · V1</div></div></div><button id="install" class="secondary small hidden">Install App</button></header>
+<header><div class="brand"><div class="logo">DWC</div><div>DWC TOKEN MALL<div class="tiny muted" style="letter-spacing:.16em">MEMBER APP · V1</div></div></div><button id="install" class="secondary small" type="button" aria-label="Install DWC TOKEN MALL app">Install / Add to Home Screen</button></header>
 <main>
 <section class="hero"><div class="eyebrow">PREMIUM MEMBER EXPERIENCE</div><h1>आपका DWC, अब मोबाइल पर</h1><p>वेबसाइट वाला ही Member ID, पासवर्ड और सदस्य डेटा — अलग मोबाइल ऐप इंटरफेस।</p></section>
 <section id="auth">
@@ -46,8 +46,15 @@ button{border:0;border-radius:11px;padding:12px 15px;font:700 13px inherit;curso
 <script>
 const $=id=>document.getElementById(id);
 let installPrompt=null, member=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").classList.remove("hidden")});
-$("install").onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();installPrompt=null;$("install").classList.add("hidden")};
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+if(isStandalone)$("install").classList.add("hidden");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").textContent="INSTALL APP";$("install").classList.remove("hidden")});
+window.addEventListener("appinstalled",()=>{$("install").classList.add("hidden");installPrompt=null});
+$("install").onclick=async()=>{if(installPrompt){const promptEvent=installPrompt;installPrompt=null;await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted")$("install").classList.add("hidden");return}
+const ua=navigator.userAgent;
+if(/iPhone|iPad|iPod/i.test(ua)){alert("iPhone/iPad पर Safari में Share बटन दबाएँ, फिर “Add to Home Screen” चुनें।")}
+else if(/Android/i.test(ua)){alert("Chrome में ऊपर ⋮ मेन्यू खोलें और “Install app” या “Add to Home screen” चुनें। अगर विकल्प न दिखे, पेज को Chrome में खोलें और थोड़ी देर बाद फिर देखें।")}
+else{alert("अपने ब्राउज़र के मेन्यू में “Install DWC TOKEN MALL” या “Create shortcut” चुनें। मोबाइल पर Chrome में ⋮ → Install app / Add to Home screen चुनें।")}};
 async function api(path,opts={}){const res=await fetch(path,{...opts,credentials:"same-origin",headers:{"Content-Type":"application/json",...(opts.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||"Request पूरा नहीं हुआ।");return data}
 function showMsg(id,msg,ok=false){$(id).textContent=msg;$(id).className="msg"+(ok?" good":"")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
