@@ -465,6 +465,7 @@ app.get("/api/admin/transactions",adminOnly,async(req,res,next)=>{
   } catch(e) { next(e); }
 });
 
+app.get(["/app","/app/"],(req,res)=>res.sendFile(path.join(__dirname,"public","app","index.html"),{headers:{"Cache-Control":"no-cache"}}));
 app.get(["/","/admin"],(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 app.use((err,req,res,next)=>{
   console.error(err && (err.stack||err.message) || err);
