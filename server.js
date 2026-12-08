@@ -177,6 +177,36 @@ app.post("/api/register",rateLimit,async(req,res,next)=>{
     next(e);
   } finally { client.release(); }
 });
+const inviteSmsHits = new Map();
+app.post("/api/me/invite-sms",memberOnly,async(req,res,next)=>{
+  const friendName=cleanText(req.body.friendName,40);
+  const phone=phoneDigits(req.body.phone);
+  if(friendName.length<2) return res.status(400).json({error:"दोस्त का सही नाम लिखें।"});
+  if(!/^\d{10}$/.test(phone)) return res.status(400).json({error:"10 अंकों का मोबाइल नंबर लिखें।"});
+  if(req.body.permission!==true) return res.status(400).json({error:"SMS भेजने से पहले दोस्त की अनुमति की पुष्टि करें।"});
+  const own=await pool.query("SELECT phone FROM users WHERE id=$1",[req.auth.userId]);
+  if(phone===String(own.rows[0]?.phone||"")) return res.status(400).json({error:"अपने ही नंबर पर आमंत्रण नहीं भेज सकते।"});
+  const now=Date.now(), recent=(inviteSmsHits.get(req.auth.userId)||[]).filter(t=>now-t<3600000);
+  if(recent.length>=5) return res.status(429).json({error:"एक घंटे में अधिकतम 5 आमंत्रण भेजे जा सकते हैं।"});
+  if(!process.env.MSG91_AUTHKEY||!process.env.MSG91_TEMPLATE_ID) return res.status(503).json({error:"SMS सेवा अभी कॉन्फ़िगर नहीं है। सेवा की स्वीकृति और सेटिंग पूरी होने पर SMS भेजा जा सकेगा।"});
+  try{
+    const member=await pool.query("SELECT name,referral_code,id FROM users WHERE id=$1 AND status='active'",[req.auth.userId]);
+    if(!member.rowCount) return res.status(404).json({error:"सक्रिय सदस्य खाता नहीं मिला।"});
+    const m=member.rows[0], memberId="DWC"+String(m.id).padStart(6,"0");
+    const response=await fetch("https://control.msg91.com/api/v5/flow",{
+      method:"POST",headers:{accept:"application/json","content-type":"application/json",authkey:process.env.MSG91_AUTHKEY},
+      body:JSON.stringify({template_id:process.env.MSG91_TEMPLATE_ID,recipients:[{mobiles:"91"+phone,NAME:friendName,INVITER_DETAILS:memberId+" / "+m.referral_code}]})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.type==="error"||result.status==="error"){
+      console.error("[DWC invite SMS] Provider rejected request:",response.status);
+      return res.status(502).json({error:"SMS सेवा ने अनुरोध स्वीकार नहीं किया। स्वीकृत टेम्पलेट और सेटिंग जाँचें।"});
+    }
+    recent.push(now);inviteSmsHits.set(req.auth.userId,recent);
+    res.json({ok:true,message:"SMS सेवा ने संदेश स्वीकार कर लिया है। वास्तविक डिलीवरी नेटवर्क पर निर्भर है।"});
+  }catch(e){next(e);}
+});
+
 app.get("/api/me",memberOnly,async(req,res,next)=>{
   try {
     const u=await pool.query("SELECT * FROM users WHERE id=$1",[req.auth.userId]);
