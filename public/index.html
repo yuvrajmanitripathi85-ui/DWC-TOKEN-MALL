@@ -224,7 +224,7 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
 <section id="memberView" class="hidden">
   <div class="hero"><div class="eyebrow">MEMBER DASHBOARD</div><h1 id="welcomeName">आपका अकाउंट</h1><p>आपका DWC सदस्य खाता सफलतापूर्वक खुल गया है।</p></div>
   <div class="dashboard-banner"><div><div class="banner-kicker">✦ DWC REWARD FEST ✦</div><h2>आपका मेंबर सफ़र, अब और शानदार!</h2><p>अपना बैलेंस देखें, दोस्तों को आमंत्रित करें और नए मेंबर रिवॉर्ड्स पर नज़र रखें। सभी Points ऐप के अंदर इस्तेमाल के लिए हैं।</p></div><div class="banner-seal">BONUS<br>ZONE</div></div>
-  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#tokenPocket">◈ Token Pocket</a><a href="#dailyRewards">✦ Daily Rewards</a><a href="#memberLevels">♛ Levels</a><a href="#referralLeaderboard">🏆 Leaderboard</a><a href="#aiHelp">🤖 AI Help</a><a href="#qrScanner">▦ QR Scanner</a><a href="#membershipCard">▣ Member Card</a><a href="#rewardZone">Rewards</a><a href="#referralCard">Referral</a><a href="#transferCard">Transfer</a><a href="#historyCard">History</a><a href="#notificationsCard">Notifications</a><a href="#supportCard">Support</a><a href="#passwordManagement">Security</a></nav>
+  <nav class="dashboard-nav" aria-label="Dashboard shortcuts"><a href="#tokenPocket">◈ Token Pocket</a><a href="#dailyRewards">✦ Daily Rewards</a><a href="#memberLevels">♛ Levels</a><a href="#referralLeaderboard">🏆 Leaderboard</a><a href="#aiHelp">🤖 AI Help</a><a href="#membershipCard">▣ My Member Card</a><a href="#qrScanner">▦ Scan Member QR</a><a href="#rewardZone">Rewards</a><a href="#referralCard">Referral</a><a href="#transferCard">Transfer</a><a href="#historyCard">History</a><a href="#notificationsCard">Notifications</a><a href="#supportCard">Support</a><a href="#passwordManagement">Security</a></nav>
   <section class="wallet-pocket" id="tokenPocket" aria-label="Token Pocket wallet">
     <div class="wallet-top"><div><div class="wallet-label">◈ DWC DIGITAL WALLET</div><h2 class="wallet-title">Token Pocket</h2></div><span class="reward-tag">MEMBER WALLET</span></div>
     <div class="wallet-main"><small>आपका उपलब्ध पॉइंट बैलेंस</small><strong><span id="walletBalance">0</span> <small style="display:inline;color:#f4d18c;font-size:12px">DWC POINTS</small></strong></div>
@@ -257,11 +257,23 @@ header{background:rgba(7,16,31,.76);backdrop-filter:blur(18px);border-bottom-col
     <h2>🤖 DWC AI Help Assistant</h2><p class="muted tiny">DWC के सामान्य सवालों के लिए स्मार्ट हेल्प।</p><div class="field"><label for="aiHelpQuestion">अपना सवाल लिखें</label><input id="aiHelpQuestion" maxlength="300" placeholder="जैसे पॉइंट कैसे मिलते हैं?"></div><button class="btn" id="askAiHelp" type="button">जवाब देखें</button><p class="message" id="aiHelpAnswer" aria-live="polite"></p>
   </div>
   <div class="feature-panel section" id="qrScanner">
-    <h2>▦ QR Reward Scanner</h2><p class="muted tiny">DWC के अधिकृत QR को स्कैन करके कोड पढ़ें। कैमरा अनुमति आवश्यक है। स्कैन मात्र से पॉइंट नहीं जुड़ेंगे; ऑफर की वैधता अलग से जाँची जाएगी।</p>
-    <div class="actions"><button class="btn" id="startQrScanner" type="button">कैमरा शुरू करें</button><button class="btn secondary" id="stopQrScanner" type="button">कैमरा बंद करें</button></div><video id="qrVideo" playsinline muted style="display:none;width:100%;max-width:360px;border-radius:14px;margin-top:12px"></video><p class="message" id="qrScanResult" aria-live="polite">स्कैनर तैयार है।</p>
+    <h2>▦ Scan Member QR</h2><p class="muted tiny">दूसरे DWC सदस्य का Member QR कैमरे से स्कैन करें। सदस्य का नाम, Member ID, Rank, Points, Referral Count और Membership Status दिखेगा।</p>
+    <div class="actions"><button class="btn" id="startQrScanner" type="button">स्कैनर शुरू करें</button><button class="btn secondary" id="stopQrScanner" type="button">कैमरा बंद करें</button></div><video id="qrVideo" playsinline muted style="display:none;width:100%;max-width:360px;border-radius:14px;margin-top:12px"></video><p class="message" id="qrScanResult" aria-live="polite">स्कैनर तैयार है।</p><div id="scannedMemberProfile" class="hidden" style="margin-top:14px;border:1px solid #c69b56;border-radius:16px;padding:17px;max-width:520px;background:#14243a"></div>
   </div>
   <div class="feature-panel section" id="membershipCard">
-    <h2>▣ Digital Membership Card</h2><div style="border:1px solid #c69b56;border-radius:18px;padding:20px;background:linear-gradient(125deg,#17243a,#263956);max-width:520px"><div class="eyebrow">DWC TOKEN MALL · MEMBER</div><h2 id="digitalCardName">—</h2><div class="info-line"><span class="muted">Member ID</span><strong id="digitalCardId">—</strong></div><div class="info-line"><span class="muted">Referral Code</span><strong id="digitalCardReferral">—</strong></div><div class="info-line"><span class="muted">Member Since</span><strong id="digitalCardSince">—</strong></div><span class="pill">ACTIVE MEMBER</span></div><p class="muted tiny">यह डिजिटल पहचान कार्ड है; इसे सरकारी पहचान-पत्र या भुगतान कार्ड के रूप में इस्तेमाल नहीं किया जा सकता।</p>
+    <div class="row"><h2>▣ My Member Card</h2><span class="pill">ACTIVE MEMBER</span></div>
+    <div class="member-id-card" style="border:1px solid #c69b56;border-radius:20px;padding:22px;background:radial-gradient(circle at 90% 0,#b98b4933,transparent 38%),linear-gradient(125deg,#17243a,#263956);max-width:560px;box-shadow:0 16px 38px #0005">
+      <div class="row"><div class="eyebrow">DWC TOKEN MALL · DIGITAL ID</div><strong style="color:#f4d18c;letter-spacing:.12em">DWC</strong></div>
+      <h2 id="digitalCardName" style="font-size:25px;margin:14px 0 5px">—</h2>
+      <div class="info-line"><span class="muted">Member ID</span><strong id="digitalCardId">—</strong></div>
+      <div class="info-line"><span class="muted">Referral Code</span><strong id="digitalCardReferral">—</strong></div>
+      <div class="info-line"><span class="muted">Member Since</span><strong id="digitalCardSince">—</strong></div>
+      <div class="row" style="align-items:center;gap:18px;flex-wrap:wrap;margin-top:17px">
+        <div style="background:#fff;border-radius:14px;padding:10px;min-width:180px;min-height:180px;display:grid;place-items:center"><img id="memberQrImage" alt="आपका निजी DWC Member QR" style="display:none;width:160px;height:160px"><span id="memberQrPlaceholder" style="color:#334155;font-size:12px;text-align:center">अपना QR बनाने के लिए<br>नीचे बटन दबाएँ</span></div>
+        <div style="flex:1;min-width:160px"><strong style="color:#ffdfa2">YOUR UNIQUE MEMBER QR</strong><p class="muted tiny">दूसरे DWC सदस्य इसे स्कैन करके आपकी सार्वजनिक मेंबर प्रोफ़ाइल देख सकते हैं। मोबाइल नंबर और पासवर्ड QR में शामिल नहीं हैं।</p><button class="btn" id="generateMemberQr" type="button">मेरा QR दिखाएँ</button><p class="message" id="memberQrMsg" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <p class="muted tiny">यह डिजिटल सदस्य पहचान कार्ड है; सरकारी पहचान-पत्र या भुगतान कार्ड नहीं।</p>
   </div>
   <section class="card reward-zone section" id="rewardZone">
     <div class="reward-heading"><div><h2>कूपन और रिवॉर्ड ज़ोन</h2><p>आपके लिए पाँच खास रिवॉर्ड कार्ड</p></div><span class="reward-tag">✦ 5 SPECIAL REWARDS</span></div>
@@ -509,12 +521,37 @@ $("startQrScanner").addEventListener("click",async()=>{
     msg("qrScanResult","कैमरा चालू है—DWC QR को फ्रेम में रखें।",true);
     const scan=async()=>{
       if(!qrStream)return;
-      try{const codes=await detector.detect(video);if(codes.length){const raw=String(codes[0].rawValue||"").slice(0,300);$("qrScanResult").textContent="QR पढ़ा गया: "+raw+" · कृपया ऑफर की वैधता अधिकृत DWC स्रोत से जाँचें।";stopQrScanner();return;}}catch{}
+      try{
+        const codes=await detector.detect(video);
+        if(codes.length){
+          const raw=String(codes[0].rawValue||"");
+          if(!raw.startsWith("DWC-MEMBER:")){msg("qrScanResult","यह DWC Member QR नहीं है। सही सदस्य QR स्कैन करें।");}
+          else{
+            stopQrScanner();msg("qrScanResult","सदस्य प्रोफ़ाइल सुरक्षित रूप से लोड हो रही है…",true);
+            try{
+              const data=await api("/api/members/qr/"+encodeURIComponent(raw.slice(12)));
+              const m=data.member, box=$("scannedMemberProfile");
+              box.innerHTML="<div class='row'><strong>Member Profile</strong><span class='pill'>"+esc(m.status)+"</span></div><h2 style='margin:12px 0 4px'>"+esc(m.name)+"</h2><div class='info-line'><span class='muted'>Member ID</span><strong>"+esc(m.memberId)+"</strong></div><div class='info-line'><span class='muted'>Rank</span><strong>"+esc(m.rank)+"</strong></div><div class='info-line'><span class='muted'>Points</span><strong>"+Number(m.points).toLocaleString('en-IN')+"</strong></div><div class='info-line'><span class='muted'>Referral Details</span><strong>"+Number(m.referrals).toLocaleString('en-IN')+" successful referrals</strong></div><div class='info-line'><span class='muted'>Membership</span><strong>"+esc(m.status)+"</strong></div>";
+              box.classList.remove("hidden");msg("qrScanResult","सदस्य QR सफलतापूर्वक स्कैन हुआ।",true);
+            }catch(e){msg("qrScanResult",e.message);}
+          }
+          return;
+        }
+      }catch{}
       qrFrame=requestAnimationFrame(scan);
     };scan();
   }catch(e){msg("qrScanResult",e.message||"कैमरा शुरू नहीं हो सका।");stopQrScanner();}
 });
 function stopQrScanner(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=0;if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}const v=$("qrVideo");if(v){v.pause();v.srcObject=null;v.style.display="none";}}
+$("generateMemberQr").addEventListener("click",async()=>{
+  const button=$("generateMemberQr");button.disabled=true;msg("memberQrMsg","आपका निजी QR तैयार हो रहा है…",true);
+  try{
+    const d=await api("/api/me/qr");
+    $("memberQrImage").src=d.qr;$("memberQrImage").style.display="block";$("memberQrPlaceholder").style.display="none";
+    button.textContent="QR अपडेट करें";msg("memberQrMsg","आपका Unique Member QR तैयार है।",true);
+  }catch(e){msg("memberQrMsg",e.message);}
+  finally{button.disabled=false;}
+});
 $("stopQrScanner").addEventListener("click",stopQrScanner);
 </script>
 </body></html>
