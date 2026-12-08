@@ -217,6 +217,39 @@ app.get("/api/me/features",memberOnly,async(req,res,next)=>{
     res.json({user:{name:user.rows[0].name,memberId:"DWC"+String(user.rows[0].id).padStart(6,"0"),referralCode:user.rows[0].referral_code,createdAt:user.rows[0].created_at},daily:{claimed:!!claim.rowCount,streak:Number(streak.rows[0].total||0),totalClaims:Number(streak.rows[0].total||0)},level:{name:current.name,badge:current.badge,earned:total,next:next?next.min-total:null},leaderboard:board.rows});
   }catch(e){next(e);}
 });
+app.get("/api/me/qr",memberOnly,async(req,res,next)=>{
+  try {
+    let r=await pool.query("SELECT qr_token FROM users WHERE id=$1 AND status='active'",[req.auth.userId]);
+    if(!r.rowCount) return res.status(404).json({error:"सदस्य खाता नहीं मिला।"});
+    let token=r.rows[0].qr_token;
+    if(!token) {
+      const candidate=crypto.randomBytes(32).toString("hex");
+      await pool.query("UPDATE users SET qr_token=$1 WHERE id=$2 AND qr_token IS NULL",[candidate,req.auth.userId]);
+      r=await pool.query("SELECT qr_token FROM users WHERE id=$1",[req.auth.userId]);
+      token=r.rows[0].qr_token;
+    }
+    const QRCode=require("qrcode");
+    const dataUrl=await QRCode.toDataURL("DWC-MEMBER:"+token,{errorCorrectionLevel:"M",margin:2,width:320,color:{dark:"#101827",light:"#FFFFFF"}});
+    res.set("Cache-Control","no-store");
+    res.json({qr:dataUrl,memberId:"DWC"+String(req.auth.userId).padStart(6,"0")});
+  } catch(e) { next(e); }
+});
+app.get("/api/members/qr/:token",memberOnly,async(req,res,next)=>{
+  const token=String(req.params.token||"");
+  if(!/^[0-9a-f]{64}$/i.test(token)) return res.status(400).json({error:"यह DWC Member QR मान्य नहीं है।"});
+  try {
+    const r=await pool.query(
+      "SELECT u.id,u.name,u.status,u.balance,u.created_at,(SELECT COUNT(*)::int FROM users ref WHERE ref.referred_by=u.id AND ref.status='active') AS referral_count,(SELECT COALESCE(SUM(CASE WHEN amount>0 THEN amount ELSE 0 END),0)::bigint FROM transactions t WHERE t.user_id=u.id) AS earned FROM users u WHERE u.qr_token=$1",
+      [token]
+    );
+    if(!r.rowCount||r.rows[0].status!=="active") return res.status(404).json({error:"यह सदस्य QR नहीं मिला या सदस्य सक्रिय नहीं है।"});
+    const u=r.rows[0], earned=Number(u.earned||0);
+    const tiers=[{name:"Bronze Member",min:0},{name:"Silver Member",min:100},{name:"Gold Member",min:500},{name:"Platinum Member",min:1000}];
+    const rank=[...tiers].reverse().find(t=>earned>=t.min)||tiers[0];
+    res.set("Cache-Control","no-store");
+    res.json({member:{memberId:"DWC"+String(u.id).padStart(6,"0"),name:u.name,rank:rank.name,points:Number(u.balance||0),referrals:Number(u.referral_count||0),status:"Active",memberSince:u.created_at}});
+  } catch(e) { next(e); }
+});
 app.post("/api/me/daily-reward",memberOnly,async(req,res,next)=>{
   const client=await pool.connect();
   try{
@@ -536,7 +569,8 @@ async function init() {
   const schema =
     "CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(60) NOT NULL,phone VARCHAR(10) UNIQUE NOT NULL,referral_code VARCHAR(24) UNIQUE NOT NULL,referred_by BIGINT REFERENCES users(id),status VARCHAR(16) NOT NULL DEFAULT 'active',balance BIGINT NOT NULL DEFAULT 0,pin_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS pin_hash TEXT;" +
-    "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;" +
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;"
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS qr_token VARCHAR(64) UNIQUE;" +
     "CREATE TABLE IF NOT EXISTS transactions(id BIGSERIAL PRIMARY KEY,user_id BIGINT NOT NULL REFERENCES users(id),type VARCHAR(32) NOT NULL,amount BIGINT NOT NULL,note VARCHAR(160),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS transfer_requests(request_id UUID PRIMARY KEY,sender_id BIGINT NOT NULL REFERENCES users(id),recipient_id BIGINT NOT NULL REFERENCES users(id),amount BIGINT NOT NULL CHECK(amount>0),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());" +
     "CREATE TABLE IF NOT EXISTS sessions(token VARCHAR(128) PRIMARY KEY,user_id BIGINT,role VARCHAR(16) NOT NULL,device_label VARCHAR(100),expires_at TIMESTAMPTZ NOT NULL);" +
