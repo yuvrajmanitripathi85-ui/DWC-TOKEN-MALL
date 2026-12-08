@@ -529,7 +529,7 @@ $("startQrScanner").addEventListener("click",async()=>{
           else{
             stopQrScanner();msg("qrScanResult","सदस्य प्रोफ़ाइल सुरक्षित रूप से लोड हो रही है…",true);
             try{
-              const data=await api("/api/members/qr/"+encodeURIComponent(raw.slice(12)));
+              const data=await api("/api/members/qr/"+encodeURIComponent(raw.slice(11)));
               const m=data.member, box=$("scannedMemberProfile");
               box.innerHTML="<div class='row'><strong>Member Profile</strong><span class='pill'>"+esc(m.status)+"</span></div><h2 style='margin:12px 0 4px'>"+esc(m.name)+"</h2><div class='info-line'><span class='muted'>Member ID</span><strong>"+esc(m.memberId)+"</strong></div><div class='info-line'><span class='muted'>Rank</span><strong>"+esc(m.rank)+"</strong></div><div class='info-line'><span class='muted'>Points</span><strong>"+Number(m.points).toLocaleString('en-IN')+"</strong></div><div class='info-line'><span class='muted'>Referral Details</span><strong>"+Number(m.referrals).toLocaleString('en-IN')+" successful referrals</strong></div><div class='info-line'><span class='muted'>Membership</span><strong>"+esc(m.status)+"</strong></div>";
               box.classList.remove("hidden");msg("qrScanResult","सदस्य QR सफलतापूर्वक स्कैन हुआ।",true);
