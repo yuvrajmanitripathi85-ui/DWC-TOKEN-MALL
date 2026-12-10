@@ -16,6 +16,21 @@ button{border:0;border-radius:11px;padding:12px 15px;font:700 13px inherit;curso
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.stat{padding:15px;border:1px solid #3b5068;border-radius:15px;background:linear-gradient(145deg,#203650,#112239)}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;color:var(--gold2);font-size:24px;margin-top:3px;overflow-wrap:anywhere}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.item{padding:11px 0;border-bottom:1px solid #ffffff14;font-size:12px}.item:last-child{border:0}.tag{font-size:10px;color:var(--gold2);border:1px solid #8d7046;border-radius:20px;padding:4px 8px}.hidden{display:none!important}.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#081426ed;border-top:1px solid #ffffff20;backdrop-filter:blur(16px)}.nav button{background:transparent;color:#c7d4e3;padding:8px 10px;font-size:11px}.nav button.active{color:var(--gold2)}.notice{font-size:11px;color:#d6c28f;border:1px solid #705b36;background:#292519;padding:11px;border-radius:12px;margin-top:12px}
 .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;border:1px solid #344b64;border-radius:13px;background:#0c1b2d}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{display:block;color:var(--gold2);font-size:18px}.inline-actions{display:flex;gap:8px;flex-wrap:wrap}.inline-actions button{flex:1}.status-pill{display:inline-block;border:1px solid #58705e;border-radius:20px;padding:3px 8px;color:#a8e6be;font-size:10px}.admin-member{padding:10px 0;border-bottom:1px solid #ffffff18;font-size:12px}.admin-member:last-child{border:0}@media(min-width:600px){main{padding-top:28px}.hero h1{font-size:30px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* DWC unified royal navy / purple / gold theme — installed PWA */
+:root{color-scheme:dark;--bg:#070d20;--panel:#111a35;--panel2:#1a2450;--gold:#e8bd68;--gold2:#ffe2a0;--muted:#b9b4d2;--line:#514080;--green:#86dfba;--red:#ff9b9b}
+body{background-color:#070d20;background-image:linear-gradient(180deg,rgba(5,9,27,.48),rgba(5,9,27,.78)),url('/premium-wave.svg');background-position:center top;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+header,.nav{background:rgba(7,12,32,.9);border-color:#514080}
+.logo{background:linear-gradient(145deg,#493078,#111a3a);border-color:#d4aa58;color:#ffe2a0}
+.hero{background:radial-gradient(circle at 90% 0%,rgba(190,145,255,.28),transparent 38%),linear-gradient(120deg,#38216b,#20245f 60%,#111a3a);border-color:#9871d7;box-shadow:0 18px 45px #0007}
+.card{background:linear-gradient(145deg,rgba(25,27,67,.96),rgba(12,19,47,.97));border-color:#514080}
+.stat{background:linear-gradient(145deg,#28245b,#111a3a);border-color:#5b4a94}
+button.primary{background:linear-gradient(110deg,#e8bd68,#ffe2a0);color:#21172e}
+button.secondary{background:linear-gradient(120deg,#38256f,#202653);border-color:#7258b5;color:#f5efff}
+.field input{background:#0b1230;border-color:#514080}
+.nav button.active{color:#ffe2a0;background:linear-gradient(120deg,#38256f66,#20265366);border-radius:12px}
+.metric{background:#111a3a;border-color:#514080}
+
 </style>
 </head>
 <body>
