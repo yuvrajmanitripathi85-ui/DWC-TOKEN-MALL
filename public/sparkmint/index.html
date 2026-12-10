@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d35">
+<title>SparkMint — Learn • Create • Challenge</title>
+<style>
+:root{--bg:#080d35;--bg2:#10165a;--panel:#111b50;--panel2:#17265f;--cyan:#36e7f5;--blue:#368bff;--pink:#f05bdf;--purple:#8b55ff;--gold:#ffd65a;--white:#f7f8ff;--muted:#b8c4ed;--line:rgba(91,195,255,.3);--glow:0 0 28px rgba(54,231,245,.15)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#28318b 0%,var(--bg) 52%);color:var(--white);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(8,13,53,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:25px;font-weight:900;letter-spacing:-1.3px}.brand b{color:var(--cyan)}.navlinks{display:flex;gap:25px;font-size:13px;color:var(--muted)}.navlinks a:hover{color:var(--cyan)}.navbtn,.primary{border:0;border-radius:999px;padding:12px 19px;color:white;font-weight:800;background:linear-gradient(100deg,var(--pink),var(--purple),#536bff);box-shadow:0 7px 24px #8b55ff40}
+.hero{padding:74px 0 55px;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}.eyebrow{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(48px,6.4vw,78px);line-height:.98;letter-spacing:-4px;margin:17px 0}.hero h1 span{background:linear-gradient(90deg,#fff,var(--cyan),#c49aff);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{max-width:520px;color:var(--muted);font-size:16px;line-height:1.8}.heroactions{display:flex;align-items:center;gap:18px;margin-top:27px;flex-wrap:wrap}.secondary{border:1px solid var(--line);border-radius:999px;padding:12px 18px;color:var(--white);font-size:13px}.heroart{min-height:390px;border:1px solid #557dff88;border-radius:28px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6737b8 0%,#1a286e 42%,#101747 78%);box-shadow:0 0 55px #7655ff25,inset 0 0 35px #36e7f51a;display:grid;place-items:center}.halo{position:absolute;width:280px;height:280px;border:2px solid #70eaff;border-radius:50%;box-shadow:0 0 35px #36e7f5, inset 0 0 30px #36e7f5;opacity:.8}.orbit{position:absolute;width:340px;height:130px;border:2px solid #f05bdf;border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 22px #f05bdf}.core{z-index:1;text-align:center}.core .spark{font-size:100px;filter:drop-shadow(0 0 24px #b98aff)}.core strong{display:block;font-size:23px;letter-spacing:1px}.core small{color:#c6d9ff}.float{position:absolute;padding:10px 13px;border-radius:14px;background:#101d58dd;border:1px solid var(--cyan);font-size:12px;box-shadow:var(--glow)}.f1{top:25px;left:20px}.f2{right:20px;top:80px;border-color:var(--pink)}.f3{bottom:25px;left:32px;border-color:var(--gold)}.f4{bottom:40px;right:22px}
+.ticker{border-block:1px solid var(--line);background:#11174b;padding:15px 0;text-align:center;color:#d9e7ff;font-size:11px;letter-spacing:2px;font-weight:900}.ticker span{color:var(--cyan);padding:0 15px}
+section{scroll-margin-top:85px}.section{padding:75px 0}.sectionhead{text-align:center;margin-bottom:32px}.sectionhead h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.8px;margin:12px 0}.sectionhead p{color:var(--muted);max-width:600px;margin:auto;line-height:1.7;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile{background:linear-gradient(145deg,#17265f,#101744);border:1px solid var(--line);border-radius:20px;padding:23px;min-height:205px;box-shadow:var(--glow);transition:.2s}.tile:hover{transform:translateY(-4px);border-color:var(--cyan)}.ico{font-size:32px}.tile h3{margin:14px 0 8px;font-size:19px}.tile p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.challenge{display:grid;grid-template-columns:1fr 1fr;gap:16px}.challengebox{padding:25px;border-radius:20px;background:linear-gradient(130deg,#25206e,#15245a);border:1px solid #9c72ff88}.challengebox h3{font-size:22px;margin:8px 0}.challengebox p{color:var(--muted);line-height:1.7;font-size:13px}.tag{display:inline-block;border:1px solid #5ce6f2;color:#8ff7ff;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:1px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.step{text-align:center;padding:18px 8px;border:1px solid var(--line);border-radius:16px;background:#101744}.step b{display:block;font-size:25px;color:var(--cyan);margin-bottom:9px}.step span{font-size:11px;color:var(--muted)}
+.join{margin:15px auto 75px;padding:38px 24px;text-align:center;border-radius:26px;border:1px solid #8d6bff;background:radial-gradient(circle at 50% 0%,#54329d,#151b55 65%);box-shadow:0 0 45px #8757ff22}.join h2{font-size:32px;margin:0 0 10px}.join p{color:var(--muted);font-size:14px;margin:0 auto 20px;max-width:540px}
+footer{border-top:1px solid var(--line);padding:24px 0;color:#9eacd7;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#02051bdc;display:none;place-items:center;padding:18px;z-index:20}.modal.show{display:grid}.dialog{width:min(440px,100%);background:#111a50;border:1px solid var(--cyan);border-radius:20px;padding:25px;box-shadow:0 0 50px #36e7f533}.dialog h3{margin-top:0}.dialog p{color:var(--muted);font-size:13px;line-height:1.6}.dialog input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#080d35;color:white;margin:7px 0 14px}.close{float:right;background:transparent;border:0;color:white;font-size:22px}
+@media(max-width:760px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:52px 0 38px}.hero h1{letter-spacing:-2.5px}.heroart{min-height:330px}.grid{grid-template-columns:1fr}.challenge{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.step:last-child{grid-column:span 2}.section{padding:55px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="#">Spark<span>Mint</span><b>.</b></a><div class="navlinks"><a href="#features">हम क्या करते हैं</a><a href="#challenges">चैलेंज</a><a href="#challenge-workspace">Workspace</a><a href="#skills-hub">Skills Hub</a><a href="#idea-lab">Idea Lab</a><a href="#journey">कैसे काम करता है</a></div><button class="navbtn" onclick="openJoin()">Join SparkMint ↗</button></nav></div></header>
+<main>
+<section class="wrap hero">
+<div><div class="eyebrow">✦ Your ideas deserve a stage</div><h1>सोचो बड़ा।<br><span>बनाओ नया।</span></h1><p class="lead">SparkMint एक ऐसी क्रिएटिव कम्युनिटी है जहाँ युवा नए आइडिया खोजते हैं, स्किल सीखते हैं, मज़ेदार चुनौतियों में हिस्सा लेते हैं और मिलकर अपने प्रोजेक्ट बनाते हैं।</p><div class="heroactions"><button class="primary" onclick="openJoin()">अपनी यात्रा शुरू करें →</button><a class="secondary" href="#features">Explore SparkMint ↓</a></div></div>
+<div class="heroart"><div class="halo"></div><div class="orbit"></div><div class="core"><div class="spark">✦</div><strong>IDEAS TO IMPACT</strong><small>Learn • Create • Challenge</small></div><div class="float f1">💡 Idea Universe</div><div class="float f2">🎨 Creative Space</div><div class="float f3">🏆 Challenge World</div><div class="float f4">🚀 Build Together</div></div>
+</section>
+<div class="ticker"><span>LEARN</span> ✦ <span>CREATE</span> ✦ <span>CHALLENGE</span> ✦ <span>COLLABORATE</span> ✦ <span>GROW</span></div>
+<section class="wrap section" id="memberHome" style="display:none">
+<div class="join" style="margin:0">
+<div class="eyebrow">YOUR SPARKMINT HOME</div>
+<h2 id="memberGreeting">Welcome to SparkMint!</h2>
+<p>अब अपनी पसंद का सेक्शन चुनें और शुरुआत करें।</p>
+<div class="grid" style="text-align:left">
+<a class="tile" href="#idea-lab"><div class="ico">💡</div><h3>Idea Lab</h3><p>अपना नया आइडिया लिखें और डेमो बोर्ड पर जोड़ें।</p></a>
+<a class="tile" href="#skills-hub"><div class="ico">🎓</div><h3>Skills Hub</h3><p>Creative, Digital और Communication स्किल चुनें।</p></a>
+<a class="tile" href="#challenges"><div class="ico">🏆</div><h3>Challenge World</h3><p>नए क्रिएटिव और सीखने वाले चैलेंज देखें।</p></a>
+</div>
+<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px">
+<a class="secondary" href="#features">सभी फीचर्स देखें</a>
+<button class="secondary" onclick="backToTop()">होम पेज पर जाएँ ↑</button>
+</div>
+</div>
+</section>
+<section class="wrap section" id="features"><div class="sectionhead"><div class="eyebrow">THE SPARKMINT UNIVERSE</div><h2>एक जगह, अनगिनत संभावनाएँ</h2><p>अपने हुनर और रुचि के हिसाब से शुरुआत करो। हर कदम पर सीखने, बनाने और साथ आगे बढ़ने का मौका।</p></div>
+<div class="grid">
+<article class="tile"><div class="ico">💡</div><h3>Idea Universe</h3><p>अपने आइडिया साझा करो, प्रतिक्रिया लो और उन्हें छोटे-छोटे प्रोजेक्ट में बदलने की योजना बनाओ।</p></article>
+<article class="tile"><div class="ico">🎓</div><h3>Skill Exchange</h3><p>डिजाइन, लेखन, कोडिंग और कम्युनिकेशन जैसी स्किल सीखो और दूसरों से सीखने का मौका दो।</p></article>
+<article class="tile"><div class="ico">🏆</div><h3>Challenge World</h3><p>रचनात्मक और ज्ञान-आधारित चुनौतियों में हिस्सा लो। अपनी प्रगति खुद से तुलना करके देखो।</p></article>
+<article class="tile"><div class="ico">🤝</div><h3>Creative Community</h3><p>सुरक्षित और सम्मानजनक माहौल में साथियों से जुड़ो और टीम में काम करना सीखो।</p></article>
+<article class="tile"><div class="ico">🚀</div><h3>Build & Launch</h3><p>अपने आर्ट, लेख, छोटे ऐप या दूसरे प्रोजेक्ट का पोर्टफोलियो तैयार करो।</p></article>
+<article class="tile"><div class="ico">🌟</div><h3>Showcase & Grow</h3><p>अपना काम दिखाओ, उपयोगी सुझाव पाओ और अपनी सीखने की यात्रा दर्ज करो।</p></article>
+</div></section>
+<section class="wrap section" id="challenges"><div class="sectionhead"><div class="eyebrow">TRY SOMETHING NEW</div><h2>आज का अगला कदम</h2><p>ये डेमो चैलेंज वेबसाइट के कॉन्सेप्ट को दिखाते हैं। असली चैलेंज और सबमिशन फीचर बाद में जोड़े जा सकते हैं।</p></div>
+<div class="challenge"><div class="challengebox"><span class="tag">CREATIVE • 20 MIN</span><h3>एक नया आइडिया सोचो</h3><p>ऐसी रोज़मर्रा की समस्या चुनो जिसे एक छोटा-सा डिजिटल या क्रिएटिव समाधान बेहतर बना सके।</p><button class="secondary" onclick="showToast('आइडिया चैलेंज चुना गया!')">चैलेंज चुनें ↗</button></div><div class="challengebox"><span class="tag">LEARNING • 15 MIN</span><h3>एक नई स्किल सीखो</h3><p>आज एक छोटा डिजाइन, नया अंग्रेज़ी शब्द, या कोडिंग का एक बेसिक कॉन्सेप्ट सीखने का लक्ष्य रखो।</p><button class="secondary" onclick="showToast('लर्निंग चैलेंज चुना गया!')">चैलेंज चुनें ↗</button></div></div></section>
+<section class="wrap section" id="skills-hub">
+<div class="sectionhead"><div class="eyebrow">LEARN SOMETHING NEW</div><h2>Skills Hub — अपनी अगली स्किल चुनो</h2><p>छोटे, शुरुआती स्तर के लर्निंग ट्रैक्स। अभी ये डेमो विकल्प हैं; असली कोर्स और मेंटर फीचर बाद में जोड़े जाएँगे।</p></div>
+<div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:20px">
+<button class="secondary" onclick="filterSkills('all')">सभी</button>
+<button class="secondary" onclick="filterSkills('creative')">क्रिएटिव</button>
+<button class="secondary" onclick="filterSkills('digital')">डिजिटल</button>
+<button class="secondary" onclick="filterSkills('communication')">कम्युनिकेशन</button>
+</div>
+<div class="grid" id="skillGrid">
+<article class="tile skill-card" data-kind="creative"><div class="ico">🎨</div><span class="tag">क्रिएटिव</span><h3>डिजाइन की शुरुआत</h3><p>रंग, आकार और लेआउट के बेसिक्स सीखो।</p><button class="secondary" onclick="enrollSkill('डिजाइन की शुरुआत')">यह सीखना है</button></article>
+<article class="tile skill-card" data-kind="digital"><div class="ico">💻</div><span class="tag">डिजिटल</span><h3>कोडिंग की पहली सीढ़ी</h3><p>वेब पेज कैसे बनता है, इसकी शुरुआती समझ लो।</p><button class="secondary" onclick="enrollSkill('कोडिंग की पहली सीढ़ी')">यह सीखना है</button></article>
+<article class="tile skill-card" data-kind="communication"><div class="ico">🗣️</div><span class="tag">कम्युनिकेशन</span><h3>कॉन्फिडेंट कम्युनिकेशन</h3><p>अपने विचार साफ और सम्मानजनक तरीके से रखना सीखो।</p><button class="secondary" onclick="enrollSkill('कॉन्फिडेंट कम्युनिकेशन')">यह सीखना है</button></article>
+</div>
+<p id="skillNotice" aria-live="polite" style="text-align:center;color:var(--cyan);font-size:13px;margin-top:18px"></p>
+</section>
+<section class="wrap section" id="idea-lab">
+<div class="sectionhead"><div class="eyebrow">MAKE YOUR FIRST SPARK</div><h2>Idea Lab में अपना आइडिया लिखो</h2><p>यहाँ लिखा गया आइडिया सिर्फ इसी डेमो पेज पर दिखेगा; इसे किसी सार्वजनिक सर्वर पर अपलोड नहीं किया जाता।</p></div>
+<div class="challenge">
+<div class="challengebox">
+<span class="tag">YOUR CREATIVE SPACE</span><h3>तुम्हारे दिमाग में क्या नया है?</h3>
+<input id="ideaTitle" maxlength="70" placeholder="आइडिया का छोटा नाम" style="width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#080d35;color:white;margin:8px 0">
+<textarea id="ideaText" maxlength="300" placeholder="अपने आइडिया के बारे में 2–3 लाइन लिखो..." style="width:100%;min-height:100px;padding:13px;border-radius:10px;border:1px solid var(--line);background:#080d35;color:white;margin:0 0 12px;font:inherit;color:white"></textarea>
+<button class="primary" onclick="addIdea()">आइडिया जोड़ें ↗</button><p id="ideaNotice" aria-live="polite"></p>
+</div>
+<div class="challengebox"><span class="tag">YOUR IDEA BOARD</span><h3>तुम्हारा आइडिया बोर्ड</h3><div id="ideaBoard" style="color:var(--muted);font-size:13px;line-height:1.7">अभी कोई आइडिया नहीं जोड़ा गया। अपना पहला आइडिया लिखो!</div></div>
+</div>
+</section>
+<section class="wrap section" id="challenge-workspace">
+<div class="sectionhead"><div class="eyebrow">TAKE PART • TRACK YOUR PROGRESS</div><h2>Challenge Workspace</h2><p>चैलेंज चुनो, अपना जवाब लिखो और इस डेमो में अपनी प्रगति देखो। जवाब सिर्फ इसी ब्राउज़र पेज पर रहेगा।</p></div>
+<div class="challenge">
+<div class="challengebox">
+<span class="tag">YOUR SUBMISSION</span><h3>अपना काम साझा करने की तैयारी</h3>
+<label for="challengeChoice" style="display:block;font-size:12px;color:var(--muted);margin:12px 0 6px">चैलेंज चुनें</label>
+<select id="challengeChoice" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#080d35;color:white;margin-bottom:12px">
+<option>एक नया उपयोगी आइडिया</option><option>एक छोटा पोस्टर डिजाइन</option><option>एक नई स्किल से सीखी बात</option>
+</select>
+<textarea id="challengeAnswer" maxlength="500" placeholder="यहाँ अपना जवाब या प्रोजेक्ट का छोटा विवरण लिखें..." style="width:100%;min-height:110px;padding:13px;border-radius:10px;border:1px solid var(--line);background:#080d35;color:white;font:inherit"></textarea>
+<button class="primary" style="margin-top:12px" onclick="submitChallenge()">डेमो सबमिट करें ↗</button>
+<p id="challengeNotice" aria-live="polite"></p>
+</div>
+<div class="challengebox">
+<span class="tag">MY PROGRESS</span><h3>तुम्हारी Spark यात्रा</h3>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px">
+<div class="tile" style="min-height:0;padding:16px"><div style="font-size:28px;color:var(--cyan)" id="ideaCount">0</div><small>Ideas added</small></div>
+<div class="tile" style="min-height:0;padding:16px"><div style="font-size:28px;color:var(--pink)" id="challengeCount">0</div><small>Demo submissions</small></div>
+</div>
+<p style="margin-top:16px">यह केवल लोकल डेमो प्रगति है। इसे अकाउंट या ऑनलाइन प्रोफाइल में सेव नहीं किया जाता।</p>
+</div>
+</div>
+</section>
+<section class="wrap section" id="journey"><div class="sectionhead"><div class="eyebrow">YOUR JOURNEY</div><h2>Spark से शुरुआत, Growth तक</h2><p>प्लेटफॉर्म का अनुभव पाँच आसान चरणों में सोचा गया है।</p></div><div class="steps"><div class="step"><b>✦</b><span>आइडिया सोचो</span></div><div class="step"><b>📘</b><span>नई स्किल सीखो</span></div><div class="step"><b>⚡</b><span>चैलेंज आज़माओ</span></div><div class="step"><b>🤝</b><span>मिलकर बनाओ</span></div><div class="step"><b>🚀</b><span>अपना काम दिखाओ</span></div></div></section>
+<section class="wrap join"><div class="eyebrow">THE FUTURE IS CREATIVE</div><h2>तुम्हारा अगला आइडिया क्या है?</h2><p>SparkMint में सीखने, बनाने और आगे बढ़ने की शुरुआत करो। यह अभी एक फ्रंटएंड डेमो है—अकाउंट और कम्युनिटी फीचर अगले चरण में सुरक्षित तरीके से बनाए जाएँगे।</p><button class="primary" onclick="openJoin()">Join SparkMint Now →</button></section>
+</main>
+<footer class="wrap"><span>© 2026 SparkMint · Concept preview</span><span>Learn • Create • Challenge • Grow Together</span></footer>
+<div class="modal" id="joinModal" role="dialog" aria-modal="true" aria-labelledby="joinTitle"><div class="dialog"><button class="close" onclick="closeJoin()" aria-label="Close">×</button><h3 id="joinTitle">SparkMint में आपका स्वागत है! ✨</h3><p>यह अभी डेमो है। अपना नाम डालें। इसके बाद आपका SparkMint Home खुलेगा; यह डेमो जानकारी सर्वर पर सेव नहीं करता।</p><input id="visitorName" maxlength="40" placeholder="आपका नाम"><button class="primary" onclick="welcome()">आगे बढ़ें →</button><p id="welcomeMsg" aria-live="polite"></p></div></div>
+<script>
+function filterSkills(kind){
+ document.querySelectorAll('.skill-card').forEach(card=>{
+  card.style.display=(kind==='all'||card.dataset.kind===kind)?'':'none';
+ });
+}
+function enrollSkill(name){
+ document.getElementById('skillNotice').textContent=`"${name}" चुना गया। यह डेमो चयन है; अभी कोई अकाउंट या नामांकन सेव नहीं होता।`;
+}
+function addIdea(){
+ const title=document.getElementById('ideaTitle').value.trim();
+ const body=document.getElementById('ideaText').value.trim();
+ const notice=document.getElementById('ideaNotice');
+ if(!title||!body){notice.textContent='कृपया आइडिया का नाम और छोटा विवरण दोनों लिखें।';return;}
+ const card=document.createElement('div');
+ card.style.cssText='border:1px solid var(--line);background:#0b1240;border-radius:12px;padding:12px;margin:10px 0';
+ const heading=document.createElement('strong');heading.textContent=title;
+ const para=document.createElement('p');para.style.cssText='margin:6px 0 0;color:var(--muted)';para.textContent=body;
+ card.append(heading,para);
+ const board=document.getElementById('ideaBoard');
+ if(board.textContent.includes('अभी कोई आइडिया'))board.textContent='';
+ board.prepend(card);
+ document.getElementById('ideaCount').textContent=String(Number(document.getElementById('ideaCount').textContent)+1);
+ document.getElementById('ideaTitle').value='';
+ document.getElementById('ideaText').value='';
+ notice.textContent='तुम्हारा आइडिया इस डेमो बोर्ड पर जुड़ गया है!';
+}
+function submitChallenge(){
+ const answer=document.getElementById('challengeAnswer').value.trim();
+ const notice=document.getElementById('challengeNotice');
+ if(!answer){notice.textContent='पहले अपना जवाब लिखें।';return;}
+ const count=document.getElementById('challengeCount');
+ count.textContent=String(Number(count.textContent)+1);
+ notice.textContent='डेमो सबमिशन जुड़ गया! यह सार्वजनिक रूप से पोस्ट नहीं हुआ है।';
+ document.getElementById('challengeAnswer').value='';
+}
+function openJoin(){document.getElementById('joinModal').classList.add('show');document.getElementById('visitorName').focus()}
+function closeJoin(){document.getElementById('joinModal').classList.remove('show')}
+function welcome(){
+ const n=document.getElementById('visitorName').value.trim();
+ const msg=document.getElementById('welcomeMsg');
+ if(!n){msg.textContent='कृपया पहले अपना नाम लिखें।';return;}
+ document.getElementById('memberGreeting').textContent=`स्वागत है, ${n}!`;
+ closeJoin();
+ const home=document.getElementById('memberHome');
+ home.style.display='block';
+ home.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function backToTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function showToast(msg){alert(msg)}
+document.getElementById('joinModal').addEventListener('click',e=>{if(e.target.id==='joinModal')closeJoin()});
+</script>
+</body></html>
